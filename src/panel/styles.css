@@ -116,78 +116,21 @@
   --shade: rgb(4 10 16 / 0.48);
   --key-light: rgb(255 245 212 / 0.48);
 }
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-canvas); color: var(--ink); font-family: var(--font-sans);
+  font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; user-select: none;
 }
-
-[hidden] {
-  display: none !important;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg-canvas);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
-}
-
-::selection {
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
-}
-
-button {
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-#app {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-#canvas-stage {
-  position: absolute;
-  inset: 0;
-}
-
-#canvas-stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
+::selection { background: var(--accent-soft); color: var(--ink); }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+button { font-family: inherit; font-size: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+#app { position: relative; width: 100%; height: 100%; overflow: hidden; }
+#canvas-stage { position: absolute; inset: 0; }
+#canvas-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
 /* Paper, carved cedar and limestone share the upper-left light of the island. */
 :root {
@@ -206,6 +149,21 @@ button {
     100% calc(100% - 10px), calc(100% - 10px) 100%, 9px 100%, 0 calc(100% - 9px), 0 10px,
     2px 11px, 2px calc(100% - 10px), 10px calc(100% - 2px), calc(100% - 11px) calc(100% - 2px),
     calc(100% - 2px) calc(100% - 11px), calc(100% - 2px) 13px, calc(100% - 15px) 2px, 11px 2px, 2px 11px);
+  --ring-pill: polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px,
+    100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 6px,
+    2px 7px, 2px calc(100% - 6px), 6px calc(100% - 2px), calc(100% - 6px) calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) 7px, calc(100% - 7px) 2px, 7px 2px, 2px 7px);
+  --ring-pill-end: polygon(0 6px, 6px 0, calc(100% - 8px) 0, 100% 8px,
+    100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 6px,
+    2px 7px, 2px calc(100% - 6px), 6px calc(100% - 2px), calc(100% - 6px) calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) 9px, calc(100% - 9px) 2px, 7px 2px, 2px 7px);
+  --ring-btn: polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px,
+    2px 5px, 2px calc(100% - 5px), 5px calc(100% - 2px), calc(100% - 5px) calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 5px), calc(100% - 2px) 5px, calc(100% - 5px) 2px, 5px 2px, 2px 5px);
+  --ring-key: polygon(0 23%, 16% 0, 84% 0, 100% 19%, 100% 78%, 84% 100%, 14% 100%, 0 81%, 0 23%,
+    2px calc(23% + 1px), 2px calc(81% - 1px), calc(14% + 1px) calc(100% - 2px), calc(84% - 1px) calc(100% - 2px),
+    calc(100% - 2px) calc(78% - 1px), calc(100% - 2px) calc(19% + 1px), calc(84% - 1px) 2px, calc(16% + 1px) 2px, 2px calc(23% + 1px));
   --cut-key: polygon(0 23%, 16% 0, 84% 0, 100% 19%, 100% 78%, 84% 100%, 14% 100%, 0 81%);
   --raised: drop-shadow(0 3px var(--wood-edge)) drop-shadow(0 6px 5px var(--shade));
   --raised-down: drop-shadow(0 1px var(--wood-edge)) drop-shadow(0 2px 3px var(--shade));
@@ -259,11 +217,23 @@ summary::before {
   transition: rotate 150ms ease;
 }
 details[open] > summary::before { rotate: 90deg; }
-:where(button,input,summary,[tabindex]):focus-visible {
+:where(button:not(.plate,.pair button,.mode-btn,#tags button,.month-grid button,.calendar,[data-tab],.pin),input,summary,[tabindex]):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -3px;
   box-shadow: inset 0 0 0 4px var(--paper);
 }
+:is(.mode-btn,#tags button,.month-grid button,[data-tab]) { position: relative; }
+:is(.mode-btn,#tags button,.month-grid button,[data-tab],.calendar):focus-visible { outline: none; }
+:is(.mode-btn,#tags button,.month-grid button,[data-tab]):focus-visible::after,
+.calendar:focus-visible::after {
+  position: absolute;
+  content: '';
+  inset: 2px;
+  background: var(--focus);
+  clip-path: var(--ring-pill);
+  pointer-events: none;
+}
+.calendar:focus-visible::after { inset: 3px; clip-path: var(--ring-key); }
 button:disabled, button[aria-disabled=true] { opacity: .58; cursor: default; }
 @keyframes tap-press {
   0% { translate: none; animation-timing-function: ease-out; }
@@ -427,7 +397,8 @@ aside.paper {
     100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px));
 }
 .pair button:focus-visible { outline: none; box-shadow: none; }
-.pair button:focus-visible::before { box-shadow: inset 0 0 0 2px var(--focus); }
+.pair button:focus-visible::before { background: var(--focus); clip-path: var(--ring-pill); z-index: 1; }
+.pair button:last-child:focus-visible::before { clip-path: var(--ring-pill-end); }
 .pair button[aria-pressed=true]::after, .languages [aria-pressed=true]::after {
   content: '';
   position: absolute;
@@ -567,9 +538,8 @@ input[type=search] {
   box-shadow: inset 0 2px #ffefc5, inset 0 -3px #b87739;
   clip-path: var(--cut-pill);
 }
-:is(.mode-btn,#tags button,.month-grid button)[aria-pressed=true]:focus-visible {
-  outline-color: #4e3721;
-  box-shadow: inset 0 2px #ffefc5, inset 0 -3px #b87739;
+:is(.mode-btn,#tags button,.month-grid button)[aria-pressed=true]:focus-visible::after {
+  background: #4e3721;
 }
 :is(.mode-btn,#tags button,.month-grid button)[aria-pressed=true]:not(:disabled,[aria-disabled=true]):active {
   box-shadow: inset 0 1px #ffefc5, inset 0 -1px #b87739;
@@ -615,10 +585,6 @@ input[type=search] {
   background: var(--slab);
   box-shadow: inset 0 -4px var(--side), inset 0 2px var(--rim);
   clip-path: var(--cut-key);
-}
-.calendar:focus-visible {
-  outline: none;
-  box-shadow: inset 0 -4px var(--side), inset 0 2px var(--rim), inset 0 0 0 2.5px var(--focus);
 }
 .calendar:not(:disabled,[aria-disabled=true]):active {
   box-shadow: inset 0 -2px var(--side), inset 0 1px var(--rim);

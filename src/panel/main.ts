@@ -40,10 +40,14 @@ function detectInitialTheme(params: URLSearchParams): IslandThemeMode {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
 }
 
-async function fetchSnapshot(forceRefresh = false, mode: RequestedSourceMode = 'live'): Promise<IslandSnapshot> {
+async function fetchSnapshot(
+  forceRefresh = false,
+  mode: RequestedSourceMode = 'live',
+  lang?: UiLang
+): Promise<IslandSnapshot> {
   const orcaApi = (window as unknown as { orca?: typeof orca }).orca;
   if (orcaApi?.plugin?.request) {
-    return (await orcaApi.plugin.request('island.snapshot', { forceRefresh, mode })) as IslandSnapshot;
+    return (await orcaApi.plugin.request('island.snapshot', { forceRefresh, mode, lang })) as IslandSnapshot;
   }
   const qs = new URLSearchParams();
   if (forceRefresh) qs.set('force', '1');
@@ -93,6 +97,7 @@ function createSnapshotController(ctx: {
   initialMode: RequestedSourceMode;
   scene: IslandSceneController;
   getHud: () => HudController;
+  getLang: () => UiLang;
   ui: ReturnType<typeof createFailureBanner>;
 }) {
   const st: LoaderState = { committed: null, pending: null, revision: 0, queued: null, lastError: 0 };
@@ -105,7 +110,7 @@ function createSnapshotController(ctx: {
     ctx.ui.retry.disabled = ctx.ui.cancel.disabled = true;
     ctx.getHud().setPending(true);
     try {
-      const snap = await fetchSnapshot(force, target);
+      const snap = await fetchSnapshot(force, target, ctx.getLang());
       if (st.revision !== token) return;
       ctx.scene.applySnapshot(snap);
       ctx.getHud().setSnapshot(snap);
@@ -235,6 +240,13 @@ function mountSceneForHud(stageEl: HTMLElement, getHud: () => HudController | nu
   );
 }
 
+function syncWorkerLang(loader: ReturnType<typeof createSnapshotController>, lang: UiLang): void {
+  const plugin = (window as unknown as { orca?: typeof orca }).orca?.plugin;
+  if (plugin?.request && loader.state.committed) {
+    void plugin.request('island.snapshot', { forceRefresh: false, mode: loader.getRequested(), lang }).catch(() => undefined);
+  }
+}
+
 async function boot(): Promise<void> {
   const stageEl = document.getElementById('canvas-stage');
   const appEl = document.getElementById('app');
@@ -252,14 +264,14 @@ async function boot(): Promise<void> {
   audio.setTheme(initialTheme);
   const scene = mountSceneForHud(stageEl, () => hudRef, manualMode, initialTheme);
   const ui = createFailureBanner(() => currentLang, () => loaderRef?.state.committed ?? null);
-  const loader = (loaderRef = createSnapshotController({ initialMode, scene, getHud: () => hudRef!, ui }));
+  const loader = (loaderRef = createSnapshotController({ initialMode, scene, getHud: () => hudRef!, getLang: () => currentLang, ui }));
   const applyTheme = (next: IslandThemeMode, immediate = false) => {
     scene.setTheme(next, immediate); audio.setTheme(next); hudRef?.syncThemeUi(next);
   };
   const hud = (hudRef = createIslandHud(
     appEl, scene, audio, () => { void loader.loadAndApply(true, true); },
     () => { userOverrodeTheme = true; applyTheme(scene.getTheme() === 'day' ? 'night' : 'day'); },
-    { initialLang: currentLang, onLanguageChange: (l) => { currentLang = l; savePreferredLang(l); ui.render(); }, onRequestSourceMode: (m) => { void loader.loadAndApply(false, true, m); } }
+    { initialLang: currentLang, onLanguageChange: (l) => { currentLang = l; savePreferredLang(l); ui.render(); syncWorkerLang(loader, l); }, onRequestSourceMode: (m) => { void loader.loadAndApply(false, true, m); } }
   ));
   hud.syncThemeUi(initialTheme);
   appEl.append(ui.banner);

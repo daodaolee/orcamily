@@ -55,6 +55,20 @@ import {
 } from './provenance.ts';
 
 import {
+  buildFallbackAvatarSvgDataUri,
+  clearAvatarCache,
+  detectImageMime,
+  INLINE_DIRECT_BYTES,
+  MAX_AVATAR_BYTES,
+  MAX_AVATAR_RAW_FALLBACK_BYTES,
+  MAX_AVATAR_SOURCE_BYTES,
+  resolveBotAvatar,
+  sniffRasterMime,
+  type ResolveAvatarOptions,
+} from './avatars.ts';
+import {
+  isLegacySpireBuildingAlias,
+  normalizeBuildingArchetype,
   validateOrcamilyConfig,
   type ConfigValidationResult,
   type DemoBotRuntimeFixture,
@@ -63,17 +77,27 @@ import {
   type OrcamilyFileConfig,
 } from './configSchema.ts';
 export {
+  buildFallbackAvatarSvgDataUri,
+  clearAvatarCache,
+  detectImageMime,
+  INLINE_DIRECT_BYTES,
+  isLegacySpireBuildingAlias,
+  MAX_AVATAR_BYTES,
+  MAX_AVATAR_RAW_FALLBACK_BYTES,
+  MAX_AVATAR_SOURCE_BYTES,
+  normalizeBuildingArchetype,
+  resolveBotAvatar,
+  sniffRasterMime,
   validateOrcamilyConfig,
   type ConfigValidationResult,
   type DemoBotRuntimeFixture,
   type DemoHandoffFixture,
   type OrcamilyBotEntryConfig,
   type OrcamilyFileConfig,
+  type ResolveAvatarOptions,
 };
 
 const execFileAsync = promisify(execFile);
-
-const MAX_AVATAR_BYTES = 262_144; // 256 KiB cap for safe inline data URI avatars
 
 export interface DiskProvenanceDigest {
   fingerprint: string;
@@ -172,35 +196,35 @@ export const DEFAULT_ARCHETYPE_TAGS: TagMeta[] = [
     label: 'Engineering · 工程研发',
     dayColor: '#235B4B',
     nightColor: '#79C496',
-    shortDesc: 'Architecture, coding, automated tests, and build pipelines',
+    shortDesc: 'Architecture, coding, automated tests, and build pipelines / 架构、编码、测试与工程交付',
   },
   {
     id: 'Content · 内容创作',
     label: 'Content · 内容创作',
     dayColor: '#A84D2A',
     nightColor: '#E59866',
-    shortDesc: 'Technical writing, docs, newsletters, and brand copy',
+    shortDesc: 'Technical writing, docs, newsletters, and brand copy / 技术写作、文档、专栏与品牌文案',
   },
   {
     id: 'Media · 音画工坊',
     label: 'Media · 音画工坊',
     dayColor: '#2E5678',
     nightColor: '#8FA9C4',
-    shortDesc: 'Audio/video transcription, editing pipelines, and visual assets',
+    shortDesc: 'Audio/video transcription, editing pipelines, and visual assets / 音视频转写、剪辑与视觉素材',
   },
   {
     id: 'Ops & Infra · 运维基建',
     label: 'Ops & Infra · 运维基建',
     dayColor: '#3B626E',
     nightColor: '#7BC2C9',
-    shortDesc: 'Deployments, servers, security guardrails, and scheduled checks',
+    shortDesc: 'Deployments, servers, security guardrails, and scheduled checks / 部署、运维、安全与巡检',
   },
   {
     id: 'General & Hub · 综合协同',
     label: 'General & Hub · 综合协同',
     dayColor: '#5E5473',
     nightColor: '#B8A9D9',
-    shortDesc: 'Triage, research notes, cross-bot handoffs, and daily coordination',
+    shortDesc: 'Triage, research notes, cross-bot handoffs, and daily coordination / 分诊、调研笔记与跨 Bot 协同',
   },
 ];
 
@@ -659,100 +683,6 @@ export function computeCourtyardSlots(count: number): CourtyardSlot[] {
   }
 
   return slots;
-}
-
-/**
- * Generates a compact zero-network archetype-tinted Low-poly Westie SVG data URI avatar
- * for bots without a local image file.
- */
-export function buildFallbackAvatarSvgDataUri(_name: string, archetype: BotArchetype): string {
-  const accent = ARCHETYPE_VISUALS[archetype]?.accentHex ?? '#5E5473';
-  const ringMap: Record<BotArchetype, string> = {
-    engineering: '#79C496',
-    content: '#F0B67F',
-    media: '#EE6A3E',
-    ops: '#83CCD3',
-    general: '#E0BE7D',
-  };
-  const ring = ringMap[archetype] ?? '#E0BE7D';
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
-    `<rect width="64" height="64" rx="16" fill="${accent}"/>` +
-    `<polygon points="0,0 64,0 64,26 0,42" fill="#FFFFFF" opacity="0.11"/>` +
-    `<polygon points="17,27 21,11 30,22" fill="#FBF9F4"/>` +
-    `<polygon points="20.5,24 22.3,15.2 27.5,22" fill="#F1D9CB"/>` +
-    `<polygon points="47,27 43,11 34,22" fill="#F4EFE4"/>` +
-    `<polygon points="43.5,24 41.7,15.2 36.5,22" fill="#F1D9CB"/>` +
-    `<polygon points="20,23 32,19 44,23 49,33 45,45 32,50 19,45 15,33" fill="#FDFBF6"/>` +
-    `<polygon points="32,19 44,23 49,33 45,45 32,50" fill="#EAE3D5" opacity="0.5"/>` +
-    `<polygon points="22,47 32,50 42,47 45,57 19,57" fill="#FAF7F0"/>` +
-    `<path d="M22 49.5 Q32 53.5 42 49.5" fill="none" stroke="${ring}" stroke-width="2.5" stroke-linecap="round"/>` +
-    `<circle cx="25" cy="34.5" r="2.7" fill="#1B1D20"/><circle cx="24.2" cy="33.7" r="0.95" fill="#FFFFFF"/>` +
-    `<circle cx="39" cy="34.5" r="2.7" fill="#1B1D20"/><circle cx="38.2" cy="33.7" r="0.95" fill="#FFFFFF"/>` +
-    `<polygon points="29,39.2 35,39.2 32,42.8" fill="#181A1D"/>` +
-    `</svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-function detectImageMime(filePath: string): string | null {
-  const ext = path.extname(filePath).toLowerCase();
-  if (ext === '.png') return 'image/png';
-  if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
-  if (ext === '.webp') return 'image/webp';
-  return null;
-}
-
-/**
- * Safely reads an optional local avatar image (from explicit configured path or
- * `avatar.{png,jpg,jpeg,webp}` inside `botDir`) within `canonicalRoots` and returns:
- * - `avatarDataUri`: safe `data:image/...;base64,...` URI or `null` if none exists/valid
- * - `avatar`: `avatarDataUri` when found, otherwise a crisp inline SVG data URI fallback
- * Zero hardcoded repository personal avatar paths are ever returned.
- */
-export async function resolveBotAvatar(
-  botDir: string,
-  configuredAvatar: string | null | undefined,
-  canonicalRoots: string[],
-  botName: string,
-  archetype: BotArchetype,
-  homeDir: string
-): Promise<{ avatar: string; avatarDataUri: string | null }> {
-  const fallback = buildFallbackAvatarSvgDataUri(botName, archetype);
-  const candidates: string[] = [];
-
-  if (configuredAvatar && typeof configuredAvatar === 'string') {
-    const trimmed = configuredAvatar.trim();
-    if (trimmed.startsWith('data:image/')) {
-      return { avatar: trimmed, avatarDataUri: trimmed };
-    }
-    if (trimmed.startsWith('/') || trimmed.startsWith('~/')) {
-      candidates.push(expandHomePath(trimmed, homeDir));
-    }
-  }
-
-  if (botDir) {
-    for (const fname of ['avatar.png', 'avatar.jpg', 'avatar.jpeg', 'avatar.webp']) {
-      candidates.push(path.join(botDir, fname));
-    }
-  }
-
-  for (const candidate of candidates) {
-    const mime = detectImageMime(candidate);
-    if (!mime) continue;
-    try {
-      const realPath = await fs.realpath(candidate);
-      if (!isPathWithinAllowedRoots(realPath, canonicalRoots)) continue;
-      const st = await fs.stat(realPath);
-      if (!st.isFile() || st.size === 0 || st.size > MAX_AVATAR_BYTES) continue;
-      const buf = await fs.readFile(realPath);
-      const dataUri = `data:${mime};base64,${buf.toString('base64')}`;
-      return { avatar: dataUri, avatarDataUri: dataUri };
-    } catch {
-      // try next candidate
-    }
-  }
-
-  return { avatar: fallback, avatarDataUri: null };
 }
 
 /**
@@ -2251,6 +2181,11 @@ async function resolveLiveConfig(options: CollectorOptions): Promise<ResolvedCon
         );
       } else {
         const cfg = validation.config;
+        if (validation.migratedLegacyBuilding) {
+          configWarnings.push(
+            'Migrated legacy building archetype alias to "observatory-spire" in orcamily.json; update bots[].building when convenient.'
+          );
+        }
         const rawBots = cfg.bots ?? [];
         const slots = computeCourtyardSlots(rawBots.length);
 

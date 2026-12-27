@@ -2,7 +2,7 @@
 
 Purpose: Track verified repository baselines, active `piton` task records, and pending owner-gated OSS launch phases on disk (`C9`).
 
-Last Updated: `2026-12-27`
+Last Updated: `2026-12-28`
 
 ---
 
@@ -11,6 +11,7 @@ Last Updated: `2026-12-27`
 | 任务编号 | 当前档位 | 当前状态 | 任务记录链接 |
 | --- | --- | --- | --- |
 | 1 | 小改动 | 已交付 | [Phase 1.6 安装完整官方 piton、登记本地技能与路径规则](tasks/1.md) |
+| 2 | 小改动 | 已交付 | [v1.0.1 修复超 256 KiB 真实头像静默丢弃与中英文混排标签](tasks/2.md) |
 
 ---
 

@@ -1100,4 +1100,16 @@ test('permission-release rules downgrade from fake handoff transfers to decision
   );
   assert.equal(decisionNodes.length, 1);
   assert.equal(decisionNodes[0]!.kind, 'decision');
+
+  // Real non-commit handoffs containing sign-off "放行" + transfer verbs must NOT downgrade to decision
+  const signoffTransfer: RawLineageHandoff = {
+    ...zhPolicyRelease, id: 'lineage-editorial-signoff',
+    title: '初稿审校放行并转交发布工坊', summary: '审校通过后已转交目标岛民正式排期发布。', after: '由目标岛民交付终版推送。',
+  };
+  assert.equal(isPermissionReleaseOnlyHandoff(signoffTransfer), false);
+  const { decisionNodes: memTransferNodes } = parseMemoryMarkdown(
+    '- 2026-12-27 | 架构评审放行；核心部署流水线正式移交 Forge 负责',
+    '/tmp/synthetic-home/.orca/bots/bot-media/MEMORY.md', 'bot-media', SYNTHETIC_BOTS
+  );
+  assert.equal(memTransferNodes[0]!.kind, 'handoff');
 });

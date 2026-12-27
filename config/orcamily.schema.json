@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/daodaolee/orcamily/main/config/orcamily.schema.json",
   "title": "Orcamily Island Configuration",
-  "description": "Personal or demo Orcamily island configuration stored at ~/.orca/orcamily.json (mode 0600, never committed).",
+  "description": "Personal or demo Orcamily island configuration stored as a regular file inside ~/.orca/orcamily.json (mode 0600, never committed; external symlinks escaping ~/.orca/ fall back to auto discovery).",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -28,7 +28,7 @@
     },
     "lineagePath": {
       "type": ["string", "null"],
-      "description": "Optional path to verified cross-bot handoff lineage JSON (defaults to ~/.orca/orcamily-lineage.json)."
+      "description": "Optional path to verified cross-bot handoff lineage JSON (defaults to ~/.orca/orcamily-lineage.json; custom paths outside ~/.orca/ or bound bot repositories require listing their parent directory in allowedRoots)."
     },
     "allowedRoots": {
       "type": "array",

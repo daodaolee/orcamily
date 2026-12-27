@@ -98,33 +98,9 @@ async function createSyntheticHomeFixture(): Promise<{
     lineagePath: null,
     allowedRoots: [botsDir, wsDir, path.join(tmpHome, 'orca', 'workspaces')],
     bots: [
-      {
-        id: 'eng-bot',
-        orcaBotId: 'uuid-eng-bot',
-        name: 'Forge',
-        archetype: 'engineering',
-        botDir: engBotDir,
-        boundRepos: [alphaRepoWorktree],
-        aliases: ['Forge', 'alpha'],
-      },
-      {
-        id: 'scout-bot',
-        orcaBotId: 'uuid-scout-bot',
-        name: 'Scout',
-        archetype: 'general',
-        botDir: scoutBotDir,
-        boundRepos: [],
-        aliases: ['Scout'],
-      },
-      {
-        id: 'writer-bot',
-        orcaBotId: 'uuid-writer-bot',
-        name: 'Quill',
-        archetype: 'content',
-        botDir: writerBotDir,
-        boundRepos: [],
-        aliases: ['Quill'],
-      },
+      { id: 'eng-bot', orcaBotId: 'uuid-eng-bot', name: 'Forge', archetype: 'engineering', botDir: engBotDir, boundRepos: [alphaRepoWorktree], aliases: ['Forge', 'alpha'] },
+      { id: 'scout-bot', orcaBotId: 'uuid-scout-bot', name: 'Scout', archetype: 'general', botDir: scoutBotDir, boundRepos: [], aliases: ['Scout'] },
+      { id: 'writer-bot', orcaBotId: 'uuid-writer-bot', name: 'Quill', archetype: 'content', botDir: writerBotDir, boundRepos: [], aliases: ['Quill'] },
     ],
   };
 
@@ -137,6 +113,7 @@ test('Orcamily worker serves custom & demo snapshots, enforces exact workspace/a
   const fixture = await createSyntheticHomeFixture();
   const prevHome = process.env.ORCAMILY_HOME;
   process.env.ORCAMILY_HOME = fixture.tmpHome;
+  let worker: Awaited<ReturnType<typeof mountWorker>> | null = null;
 
   try {
     const host = mockHost({
@@ -254,7 +231,7 @@ test('Orcamily worker serves custom & demo snapshots, enforces exact workspace/a
       },
     });
 
-    const worker = await mountWorker(main, { host });
+    worker = await mountWorker(main, { host });
 
     await worker.emit('workspace.changed', {
       context: {
@@ -330,6 +307,33 @@ test('Orcamily worker serves custom & demo snapshots, enforces exact workspace/a
     const cmdReply = await worker.command('orcamily.open');
     assert.ok(typeof cmdReply === 'string' && cmdReply.includes('Orcamily'));
 
+    // Passing lang: 'en' updates orcamily.open reply to English
+    await worker.request('island.snapshot', { forceRefresh: false, lang: 'en' });
+    const enCmdReply = await worker.command('orcamily.open');
+    assert.ok(typeof enCmdReply === 'string' && !/[\u4e00-\u9fff]/.test(enCmdReply), `Expected English command reply, got: ${enCmdReply}`);
+
+    // Non-test host lacking statusBar.update must invoke clipboard writer instead of faking ok: true
+    const setClip = (main as unknown as Record<string, unknown>).setClipboardWriterForTesting as
+      | ((fn: ((t: string) => Promise<boolean>) | null) => void)
+      | undefined;
+    assert.equal(typeof setClip, 'function', 'setClipboardWriterForTesting should be exported');
+    const copiedTexts: string[] = [];
+    setClip!(async (t) => { copiedTexts.push(t); return true; });
+    const prevNodeTest = process.env.NODE_TEST_CONTEXT;
+    const prevOrcaTest = process.env.ORCA_PLUGIN_TEST;
+    delete process.env.NODE_TEST_CONTEXT;
+    delete process.env.ORCA_PLUGIN_TEST;
+    try {
+      const realCopy = await worker.request('island.copy', { text: 'cd /tmp/work token=secretVal123456' });
+      assert.deepEqual(realCopy, { ok: true });
+      assert.equal(copiedTexts.length, 1);
+      assert.ok(!copiedTexts[0]!.includes('secretVal123456'));
+    } finally {
+      if (prevNodeTest !== undefined) process.env.NODE_TEST_CONTEXT = prevNodeTest;
+      if (prevOrcaTest !== undefined) process.env.ORCA_PLUGIN_TEST = prevOrcaTest;
+      setClip!(null);
+    }
+
     const copyOk = await worker.request('island.copy', { text: 'orca bot item show 42' });
     assertStrictJsonValue(copyOk, 'island.copy(valid)');
     assert.deepEqual(copyOk, { ok: true });
@@ -346,8 +350,8 @@ test('Orcamily worker serves custom & demo snapshots, enforces exact workspace/a
     });
 
     assert.deepEqual(worker.refusals, []);
-    await worker.deactivate();
   } finally {
+    await worker?.deactivate();
     if (prevHome === undefined) delete process.env.ORCAMILY_HOME;
     else process.env.ORCAMILY_HOME = prevHome;
     await fs.rm(fixture.tmpHome, { recursive: true, force: true });
@@ -358,6 +362,7 @@ test('island.snapshot coalesces concurrent requests and emits strictly JSON-roun
   const fixture = await createSyntheticHomeFixture();
   const prevHome = process.env.ORCAMILY_HOME;
   process.env.ORCAMILY_HOME = fixture.tmpHome;
+  let worker: Awaited<ReturnType<typeof mountWorker>> | null = null;
 
   try {
     const host = mockHost({
@@ -368,7 +373,7 @@ test('island.snapshot coalesces concurrent requests and emits strictly JSON-roun
       },
     });
 
-    const worker = await mountWorker(main, { host });
+    worker = await mountWorker(main, { host });
 
     const [concurrentA, concurrentB] = await Promise.all([
       worker.request('island.snapshot', { forceRefresh: false }),
@@ -387,8 +392,8 @@ test('island.snapshot coalesces concurrent requests and emits strictly JSON-roun
     assertStrictJsonValue(storedDigest, 'storage.diskDigest');
 
     assert.deepEqual(worker.refusals, []);
-    await worker.deactivate();
   } finally {
+    await worker?.deactivate();
     if (prevHome === undefined) delete process.env.ORCAMILY_HOME;
     else process.env.ORCAMILY_HOME = prevHome;
     await fs.rm(fixture.tmpHome, { recursive: true, force: true });

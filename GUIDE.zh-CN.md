@@ -94,6 +94,8 @@
 ### 4.1 写入并校验 `~/.orca/orcamily.json`
 
 1. 结合用户在第 3 步中的修改意见，严格按照 `config/orcamily.schema.json` 生成并写入 `~/.orca/orcamily.json`。
+   - 除非用户指定自定义图片路径，否则省略 `avatar`（或设为 `null`）：Orcamily 会自动跟随 Orca 本机的 `~/.orca/bots/<bot-id>/avatar.*`（支持最大 4 MiB 的 `png`/`jpg`/`jpeg`/`webp`/`gif`，自动缩略并内存缓存）。
+   - `~/.orca/orcamily.json` 须为 `~/.orca/` 内的常规文件（不可为指向目录外的符号链接）；若自定义 `lineagePath` 位于 `~/.orca/` 与绑定仓库之外，须将其父目录加入 `allowedRoots`。
 2. 对照 `config/orcamily.schema.json` 校验已写入的 `~/.orca/orcamily.json`：
    - 校验 JSON 语法合法；
    - 校验全部必填字段完整，且每个 Bot 的原型严格属于 `engineering | content | media | ops | general`；

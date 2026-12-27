@@ -8,6 +8,13 @@ import {
   type HostLiveInputs,
 } from './worker/collector.ts';
 import { PARSER_VERSION, sanitizeSnapshot, toStrictJson } from './worker/provenance.ts';
+import {
+  formatOpenCommandReply,
+  formatStatusBarPayload,
+  isAutomatedTestEnv,
+  normalizeWorkerLang,
+  type WorkerLang,
+} from './worker/statusText.ts';
 
 const DIGEST_STORAGE_KEY = 'orcamily.diskDigest.v3';
 const SNAPSHOT_TTL_MS = 4000;
@@ -33,6 +40,14 @@ const inFlightForcedByMode: Record<RequestedMode, Promise<IslandSnapshot> | null
 };
 let focusedWorkspaceId: string | null = null;
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let activeUiLang: WorkerLang = 'zh';
+let clipboardWriterOverride: ((text: string) => Promise<boolean>) | null = null;
+
+export function setClipboardWriterForTesting(
+  writer: ((text: string) => Promise<boolean>) | null
+): void {
+  clipboardWriterOverride = writer;
+}
 
 function runClipboardCommand(cmd: string, args: string[], text: string): Promise<boolean> {
   return new Promise((resolve) => {
@@ -114,43 +129,13 @@ async function readHostInputs(orca: OrcaWorkerApi): Promise<HostLiveInputs> {
 
 async function updateStatusBar(orca: OrcaWorkerApi, snapshot: IslandSnapshot): Promise<void> {
   if (!orca.host.has('statusBar.update')) return;
-
-  const busyTotal = snapshot.workingBotCount + snapshot.attentionBotCount;
-  const modeTag = snapshot.sourceMode === 'demo' ? ' [Demo]' : '';
-  const degradedSuffix = snapshot.signalQuality === 'unavailable' ? ' · 离线'
-    : snapshot.signalQuality === 'partial' ? ' · 状态不全' : '';
-  const text =
-    snapshot.attentionBotCount > 0
-      ? `Orcamily${modeTag} · ${snapshot.activeBotCount} (${snapshot.attentionBotCount} 位岛民在等)${degradedSuffix}`
-      : snapshot.workingBotCount > 0
-        ? `Orcamily${modeTag} · ${snapshot.activeBotCount} (${snapshot.workingBotCount} 位忙碌)${degradedSuffix}`
-        : `Orcamily${modeTag} · ${snapshot.activeBotCount}${degradedSuffix}`;
-
-  const tone =
-    snapshot.attentionBotCount > 0 ? 'warning' : busyTotal > 0 ? 'accent' : 'neutral';
-
-  const qualityNote =
-    snapshot.signalQuality === 'partial'
-      ? '（部分信号缺省）'
-      : snapshot.signalQuality === 'unavailable'
-        ? '（实时信号暂不可用）'
-        : '';
-
   await orca.host
-    .call('statusBar.update', {
-      id: 'orcamily-status',
-      text,
-      tone,
-      tooltip: `Orcamily 小岛${modeTag}：${snapshot.activeBotCount} 位活跃岛民 · ${snapshot.workingBotCount} 忙活 · ${snapshot.scheduledBotCount} 巡航${qualityNote}`,
-    })
+    .call('statusBar.update', formatStatusBarPayload(snapshot, activeUiLang))
     .catch(() => undefined);
 }
 
 export default function activate(orca: OrcaWorkerApi): void {
-  const isMockHost =
-    Boolean(process.env.NODE_TEST_CONTEXT) ||
-    process.env.ORCA_PLUGIN_TEST === '1' ||
-    !orca.host.has('statusBar.update');
+  const isMockHost = isAutomatedTestEnv() || !orca.host.has('statusBar.update');
 
   async function computeSnapshot(
     forceRefresh: boolean,
@@ -230,10 +215,15 @@ export default function activate(orca: OrcaWorkerApi): void {
   }
 
   orca.panels.handle('island.snapshot', async (input) => {
-    const force = Boolean(input && typeof input === 'object' && input.forceRefresh);
-    const mode: RequestedMode =
-      input && typeof input === 'object' && input.mode === 'demo' ? 'demo' : 'live';
-    return toStrictJson(await getSnapshot(force, mode));
+    const rec = input && typeof input === 'object' ? (input as Record<string, unknown>) : null;
+    const force = Boolean(rec?.forceRefresh);
+    const mode: RequestedMode = rec?.mode === 'demo' ? 'demo' : 'live';
+    const nextLang = normalizeWorkerLang(rec?.lang, activeUiLang);
+    const langChanged = nextLang !== activeUiLang;
+    activeUiLang = nextLang;
+    const snap = await getSnapshot(force, mode);
+    if (langChanged && mode === 'live') await updateStatusBar(orca, snap);
+    return toStrictJson(snap);
   });
 
   orca.panels.handle('island.copy', async (input) => {
@@ -244,15 +234,16 @@ export default function activate(orca: OrcaWorkerApi): void {
     }
     const clean = redactSecrets(raw);
     if (!clean) return { ok: false };
-    if (isMockHost) return { ok: true };
-    const ok = await writeSystemClipboardText(clean);
+    if (isAutomatedTestEnv()) return { ok: true };
+    const writer = clipboardWriterOverride ?? writeSystemClipboardText;
+    const ok = await writer(clean);
     return { ok };
   });
 
   orca.commands.register('orcamily.open', async () => {
     const snap = await getSnapshot(true, 'live');
     orca.panels.post('island.focus', {});
-    return `Orcamily 小岛已刷新（${snap.activeBotCount} 位岛民 · ${snap.workingBotCount} 处忙活 · ${snap.totalMilestones} 座里程碑）— 请在右侧边栏点击 Orcamily 图标查看 3D 小岛。`;
+    return formatOpenCommandReply(snap, activeUiLang);
   });
 
   const scheduleBroadcast = () => {
@@ -312,4 +303,6 @@ export function deactivate(): void {
   inFlightForcedByMode.live = null;
   inFlightForcedByMode.demo = null;
   focusedWorkspaceId = null;
+  activeUiLang = 'zh';
+  clipboardWriterOverride = null;
 }

@@ -94,6 +94,8 @@ Execute Step 4 **only after** the user approves the Step 3 draft.
 ### 4.1 Write and Validate `~/.orca/orcamily.json`
 
 1. Write `~/.orca/orcamily.json` incorporating any user edits from Step 3 and conforming strictly to `config/orcamily.schema.json`.
+   - Omit `avatar` (or set `null`) unless the user requested a custom image path: Orcamily automatically follows Orca's live `~/.orca/bots/<bot-id>/avatar.*` (`png`/`jpg`/`jpeg`/`webp`/`gif` up to 4 MiB, auto-resized and cached).
+   - Keep `~/.orca/orcamily.json` as a regular file inside `~/.orca/` (not an external symlink), and list the parent directory in `allowedRoots` if a custom `lineagePath` resides outside `~/.orca/` or bound bot repositories.
 2. Validate `~/.orca/orcamily.json` against `config/orcamily.schema.json`:
    - Verify valid JSON syntax.
    - Verify every required schema field is present and every bot's archetype is strictly one of `engineering | content | media | ops | general`.

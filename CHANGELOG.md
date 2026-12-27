@@ -10,6 +10,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ---
 
+## [1.0.1] - 2026-12-28
+
+### Fixed
+- **Real Orca Bot Avatars up to 4 MiB (`src/worker/avatars.ts`, `src/worker/avatarCodec.ts`)**: Resolved silent dropping of Orca-uploaded `~/.orca/bots/<id>/avatar.*` portraits (`512x512` RGBA PNGs typically `~500–620 KiB`, plus `.gif` support) above the former `256 KiB` inline cap. Images `<= 256 KiB` inline directly; larger images up to `4 MiB` downscale to `<= 160px` via `sips` (macOS) or `ffmpeg` (`shell: false`, `2500ms` timeout, preserving transparent PNG alpha while encoding opaque portraits as compact `~7–12 KiB` JPEG 82), cache in memory by `realPath:size:mtimeMs`, and fall back to `<= 1 MiB` raw bytes when no external resizer is installed.
+- **Full Single-Language `zh` / `en` Sync (`src/panel/localize.ts`, `src/panel/localizeWarnings.ts`, `src/panel/i18n.ts`, `src/worker/statusText.ts`)**: Added `pickLangText`, checked `orca.locale` before `navigator.language`, translated live cron `scheduleLabel` and `signalWarnings` / `configWarnings` across `auto`, `custom`, and `demo` snapshots without altering `tag.id` or user `SOUL.md` prose, and synced active UI language to worker `statusBar.update` and `orcamily.open`.
+- **Legacy `v0.9` Config Migration & Clipboard Bridge Binding (`src/worker/configSchema.ts`, `src/panel/ui/paper.ts`, `src/worker.ts`)**: Accepted legacy `v0.9` spire building configs via neutralized SHA-256 alias normalization to `'observatory-spire'` (preserving `Custom` mode with a migration note), preserved `orca.plugin` receiver binding in `copyTextSafe`, and invoked the system clipboard writer in `island.copy` on non-test hosts lacking `statusBar.update`.
+- **Faceted 8-Sided Focus Rings, Menu Dismissal, Roving Keys & Provenance Precision (`src/panel/styles.css`, `src/panel/hud.ts`, `src/panel/ui/dom.ts`, `src/panel/ui/chronicle.ts`, `src/worker/provenance.ts`)**: Added unclipped 8-sided `--ring-pill` / `--ring-key` `:focus-visible` polygon rings across `.pair button`, `.mode-btn`, `#tags button`, `.month-grid button`, `.calendar`, and `[data-tab]`; closed `#island-menu` on outside clicks and 3D drags; added Arrow/Home/End navigation to `.mode-compass` and `.month-grid` plus fast-tap rebound selector coverage; and tightened `PERMISSION_RELEASE_RE` / `EXECUTED_TRANSFER_RE` so editorial/review sign-off handoffs never false-positively downgrade to `decision`.
+
+### Security
+- **Raster Header & Confinement Documentation**: Verified magic-byte raster headers on local avatar files, rejected `data:image/svg+xml` in `configuredAvatar` (`avatarDataUri`), maintained `fs.realpath` canonical-root confinement, and documented `allowedRoots` / regular-file requirements in `config/orcamily.schema.json`, `GUIDE.md`, and `GUIDE.zh-CN.md`.
+
+---
+
 ## [1.0.0] - 2026-12-28
 
 First public release of Orcamily (`orca plugin install daodaolee/orcamily`), built on the clean single-commit public repository with full self-evolving Vibecoding governance.

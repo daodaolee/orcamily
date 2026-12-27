@@ -2,7 +2,7 @@ import { stories, bookPage, type Section } from './ui/stories.ts';
 import { art, skillArt } from './ui/relief.ts';
 import { redactSecrets, type IslandSnapshot, type BotSnapshot } from '../protocol.ts';
 import type { IslandAudioController } from './audio.ts';
-import { strings, displaySnapshot, type Key, type UiLang } from './i18n.ts';
+import { strings, displaySnapshot, pickLangText, type Key, type UiLang } from './i18n.ts';
 import { cardRenderers, eventBook, storyBody, storyTitle } from './ui/cards.ts';
 import { dockModes } from './registry.ts';
 import { chronicleTrack } from './ui/chronicle.ts';
@@ -89,7 +89,7 @@ export function createIslandHud(
   let cleanupBar: (() => void) | void;
   let query = '';
   const byId = (id: string) => s?.bots.find((b) => b.config.id === id);
-  const tagName = (id: string) => s.tags.find((m) => m.id === id)?.label ?? id;
+  const tagName = (id: string) => pickLangText(s.tags.find((m) => m.id === id)?.label ?? id, ui.lang);
   const cards = () => s.boundaryCards.filter((c) => c.tag === tag);
   const islandName = () =>
     rules.canReturn ? t('demo') : (s?.sourceMode === 'custom' && s.islandName?.trim()) || 'Orcamily';
@@ -481,11 +481,11 @@ export function createIslandHud(
     visible(dock, rules.populated && !(panel === 'drawer' && (narrow || root.clientWidth - inset < 352)));
     layer.dataset.person = String(!!person);
   }
-  function setMenu(open: boolean) {
+  function setMenu(open: boolean, restoreFocus = true) {
     if (open && !s) return;
     if (open && panel) switchPanel(null, true, false);
     if (open) chronicle.close(false);
-    const restore = !open && menu.contains(document.activeElement);
+    const restore = restoreFocus && !open && menu.contains(document.activeElement);
     visible(menu, open);
     home.setAttribute('aria-expanded', String(open));
     if (open) {
@@ -810,12 +810,16 @@ export function createIslandHud(
   });
   let downAt = 0;
   layer.addEventListener('pointerdown', (event) => {
-    downAt = performance.now();
-    const btn = (event.target as Element).closest('[data-copy]');
+    const target = event.target as Element;
+    downAt = target.closest('button,summary') ? performance.now() : 0;
+    const btn = target.closest('[data-copy]');
     if (btn) previewTimer = window.setTimeout(() => preview(btn, true), 500);
   });
   for (const name of ['pointerup', 'pointercancel', 'pointerleave']) {
-    layer.addEventListener(name, () => clearTimeout(previewTimer));
+    layer.addEventListener(name, (event) => {
+      clearTimeout(previewTimer);
+      if (name === 'pointercancel' || !(event.target as Element | null)?.closest?.('button,summary')) downAt = 0;
+    });
   }
   const copying = new WeakMap<HTMLElement, number>();
   async function copy(btn: HTMLElement) {
@@ -1010,6 +1014,11 @@ export function createIslandHud(
     if (!track.contains(e.relatedTarget as Node)) previewLens(null);
   });
   bindRovingGridKeys(track);
+  bindRovingGridKeys(el('.mode-compass'));
+  document.addEventListener('pointerdown', (ev) => {
+    const tNode = ev.target as Node | null;
+    if (!menu.hidden && tNode && !menu.contains(tNode) && !home.contains(tNode)) setMenu(false, false);
+  }, true);
   const refit = new ResizeObserver(() => {
     if (panel === 'roster' || (mode !== 'overview' && panel !== 'drawer')) scene.focusBot(null);
   });

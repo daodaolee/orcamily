@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import type {
   BotArchetype,
   BoundaryCardConfig,
@@ -9,56 +10,39 @@ import type {
   WestiePropKind,
 } from '../protocol.ts';
 
-const VALID_ARCHETYPES = new Set<BotArchetype>([
-  'engineering',
-  'content',
-  'media',
-  'ops',
-  'general',
-]);
-
+const VALID_ARCHETYPES = new Set<BotArchetype>(['engineering', 'content', 'media', 'ops', 'general']);
 const VALID_DISTRICTS = new Set<DistrictId>(['central', 'harbor', 'ridge', 'bay']);
-
 const VALID_PROPS = new Set<WestiePropKind>([
-  'glasses',
-  'collar-ring',
-  'narrow-shades',
-  'wechat-ball',
-  'black-pen',
-  'orange-headphones',
-  'bowlcut-chain',
-  'yellow-hardhat',
-  'blue-beanie',
-  'baguette',
+  'glasses', 'collar-ring', 'narrow-shades', 'wechat-ball', 'black-pen',
+  'orange-headphones', 'bowlcut-chain', 'yellow-hardhat', 'blue-beanie', 'baguette',
 ]);
-
 const VALID_BUILDINGS = new Set<BuildingArchetype>([
-  'beacon-plaza',
-  'warm-paw-cabin',
-  'glass-pavilion',
-  'printshop',
-  'letter-pavilion',
-  'soundstage',
-  'observatory-spire',
-  'precision-workshop',
-  'twin-lighthouse',
-  'granary-library',
+  'beacon-plaza', 'warm-paw-cabin', 'glass-pavilion', 'printshop', 'letter-pavilion',
+  'soundstage', 'observatory-spire', 'precision-workshop', 'twin-lighthouse', 'granary-library',
+]);
+const ALLOWED_ROOT_CONFIG_KEYS = new Set([
+  '$schema', 'schemaVersion', 'islandName', 'milestonesPath', 'indexPath', 'lineagePath',
+  'allowedRoots', 'retiredPredecessors', 'tags', 'boundaryCards', 'bots', 'demoRuntime',
 ]);
 
-const ALLOWED_ROOT_CONFIG_KEYS = new Set([
-  '$schema',
-  'schemaVersion',
-  'islandName',
-  'milestonesPath',
-  'indexPath',
-  'lineagePath',
-  'allowedRoots',
-  'retiredPredecessors',
-  'tags',
-  'boundaryCards',
-  'bots',
-  'demoRuntime',
-]);
+// Neutralized SHA-256 of pre-v1.0 spire slug so legacy v0.9 configs upgrade without private literals in source.
+const LEGACY_SPIRE_BUILDING_SHA256 =
+  '2b58e611bf75f6a26c3e670f68ae56cdd2db2e475e21600b8250aae2f72eeef3';
+
+export function isLegacySpireBuildingAlias(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length === 10 &&
+    crypto.createHash('sha256').update(value).digest('hex') === LEGACY_SPIRE_BUILDING_SHA256
+  );
+}
+
+export function normalizeBuildingArchetype(value: unknown): BuildingArchetype | undefined {
+  if (typeof value !== 'string') return undefined;
+  if (VALID_BUILDINGS.has(value as BuildingArchetype)) return value as BuildingArchetype;
+  if (isLegacySpireBuildingAlias(value)) return 'observatory-spire';
+  return undefined;
+}
 
 export interface OrcamilyBotEntryConfig {
   id: string;
@@ -125,6 +109,7 @@ export interface ConfigValidationResult {
   ok: boolean;
   errors: string[];
   config?: OrcamilyFileConfig;
+  migratedLegacyBuilding?: boolean;
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -241,7 +226,7 @@ function validateBotEntry(bot: unknown, idx: number, seenIds: Set<string>, error
   if (bot.prop !== undefined && !VALID_PROPS.has(bot.prop as WestiePropKind)) {
     errors.push(`bots[${idx}].prop "${String(bot.prop)}" is invalid`);
   }
-  if (bot.building !== undefined && !VALID_BUILDINGS.has(bot.building as BuildingArchetype)) {
+  if (bot.building !== undefined && !normalizeBuildingArchetype(bot.building)) {
     errors.push(`bots[${idx}].building "${String(bot.building)}" is invalid`);
   }
   if (bot.avatar !== undefined && bot.avatar !== null && typeof bot.avatar !== 'string') {
@@ -268,5 +253,20 @@ export function validateOrcamilyConfig(raw: unknown): ConfigValidationResult {
     }
   }
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, errors: [], config: raw as OrcamilyFileConfig };
+  const rawConfig = raw as OrcamilyFileConfig;
+  const migratedLegacyBuilding = Boolean(
+    rawConfig.bots?.some((b) => isLegacySpireBuildingAlias(b.building))
+  );
+  if (!migratedLegacyBuilding) return { ok: true, errors: [], config: rawConfig };
+  return {
+    ok: true,
+    errors: [],
+    migratedLegacyBuilding: true,
+    config: {
+      ...rawConfig,
+      bots: rawConfig.bots?.map((b) =>
+        isLegacySpireBuildingAlias(b.building) ? { ...b, building: 'observatory-spire' } : b
+      ),
+    },
+  };
 }

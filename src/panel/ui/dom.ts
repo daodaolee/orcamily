@@ -51,23 +51,28 @@ export function replace(el: HTMLElement, html: string): void {
   }
 }
 
+export function replacedButtonSelector(d: Record<string, string | undefined>): string {
+  if ('index' in d && d.index !== undefined) return '[data-index]';
+  if ('tags' in d && d.tags !== undefined) return '[data-tags]';
+  if (d.section) return `#mark-${CSS.escape(d.section)}`;
+  const escAttr = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape : (s: string) => s;
+  for (const [key, attr] of [
+    ['mode', 'data-mode'],
+    ['day', 'data-day'],
+    ['filter', 'data-filter'],
+    ['lang', 'data-lang'],
+    ['year', 'data-year'],
+    ['boundary', 'data-boundary'],
+    ['visit', 'data-visit'],
+  ] as const) {
+    if (d[key]) return `[${attr}="${escAttr(d[key]!)}"]`;
+  }
+  if (d.lensTag !== undefined) return `[data-lens-tag="${escAttr(d.lensTag)}"]`;
+  return '';
+}
+
 function findReplacedButton(layer: HTMLElement, rawTarget: HTMLButtonElement): HTMLElement | null {
-  const d = rawTarget.dataset;
-  const sel = d.mode
-    ? `[data-mode="${CSS.escape(d.mode)}"]`
-    : d.day
-      ? `[data-day="${CSS.escape(d.day)}"]`
-      : d.lensTag !== undefined
-        ? `[data-lens-tag="${CSS.escape(d.lensTag)}"]`
-        : d.section
-          ? `#mark-${CSS.escape(d.section)}`
-          : d.filter
-            ? `[data-filter="${CSS.escape(d.filter)}"]`
-            : d.lang
-              ? `[data-lang="${CSS.escape(d.lang)}"]`
-              : d.year
-                ? `[data-year="${CSS.escape(d.year)}"]`
-                : '';
+  const sel = replacedButtonSelector(rawTarget.dataset);
   return sel ? layer.querySelector<HTMLElement>(sel) : null;
 }
 
@@ -97,19 +102,23 @@ export function bindFastTapBounce(layer: HTMLElement, takeDownAt: () => number):
   });
 }
 
+export function stepRovingGridKey(track: HTMLElement, e: KeyboardEvent): void {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+  const keys = Array.from(
+    track.querySelectorAll<HTMLButtonElement>('button:not(:disabled,[aria-disabled=true])')
+  );
+  const i = keys.indexOf(e.target as HTMLButtonElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const cols = keys.filter((k) => k.offsetTop === keys[0].offsetTop).length || 1;
+  const dir =
+    e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' ? -cols : cols;
+  const j = e.key === 'Home' ? 0 : e.key === 'End' ? keys.length - 1 : i + dir;
+  keys[Math.min(keys.length - 1, Math.max(0, j))]?.focus();
+}
+
 export function bindRovingGridKeys(track: HTMLElement): void {
-  track.addEventListener('keydown', (e) => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
-    const keys = Array.from(track.querySelectorAll('button'));
-    const i = keys.indexOf(e.target as HTMLButtonElement);
-    if (i < 0) return;
-    e.preventDefault();
-    const cols = keys.filter((k) => k.offsetTop === keys[0].offsetTop).length;
-    const dir =
-      e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' ? -cols : cols;
-    const j = e.key === 'Home' ? 0 : e.key === 'End' ? keys.length - 1 : i + dir;
-    keys[Math.min(keys.length - 1, Math.max(0, j))]?.focus();
-  });
+  track.addEventListener('keydown', (e) => stepRovingGridKey(track, e));
 }
 
 export function handleTablistKeydown(ev: KeyboardEvent): void {
