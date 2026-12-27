@@ -16,6 +16,7 @@ keys.env
 
 # Dependencies, Python bytecode & logs
 node_modules/
+site/dist/
 __pycache__/
 *.py[cod]
 *.log

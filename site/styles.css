@@ -1,0 +1,1064 @@
+:root {
+  color-scheme: light;
+  --sea-top: #7ab8b0;
+  --sea-mid: #4e9088;
+  --sea-deep: #2d716a;
+  --paper: #f6efd9;
+  --paper-low: #e8ddc2;
+  --slab: #fbf5e3;
+  --wood-edge: #815c40;
+  --wood-side: #bc8955;
+  --rim: #fffdf2;
+  --ink: #1f3a34;
+  --ink-muted: #4b6159;
+  --accent: #205d4d;
+  --accent-ink: #fff9e9;
+  --accent-edge: #113e33;
+  --gold: #efb452;
+  --gold-edge: #9d6924;
+  --gold-ink: #3c2612;
+  --ok-dot: #208862;
+  --shade: rgb(25 48 42 / 0.24);
+  --focus: #205d4d;
+
+  --font-display: 'Fredoka', 'SF Pro Rounded', ui-rounded, 'Hiragino Maru Gothic ProN',
+    'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --cut-btn: polygon(
+    0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px)
+  );
+  --cut-panel: polygon(
+    0 9px, 9px 0, calc(100% - 11px) 0, 100% 10px,
+    100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px)
+  );
+  --cut-card: polygon(
+    0 12px, 12px 0, calc(100% - 14px) 0, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px)
+  );
+  /* Continuous 8-sided chamfered focus & border rings matching --cut-btn and --cut-panel */
+  --ring-btn: polygon(
+    2px 7px, 7px 2px, calc(100% - 7px) 2px, calc(100% - 2px) 7px,
+    calc(100% - 2px) calc(100% - 7px), calc(100% - 7px) calc(100% - 2px),
+    7px calc(100% - 2px), 2px calc(100% - 7px), 2px 7px,
+    4.5px 8px, 4.5px calc(100% - 8px), 8px calc(100% - 4.5px),
+    calc(100% - 8px) calc(100% - 4.5px), calc(100% - 4.5px) calc(100% - 8px),
+    calc(100% - 4.5px) 8px, calc(100% - 8px) 4.5px, 8px 4.5px, 4.5px 8px
+  );
+  --ring-btn-thin: polygon(
+    0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px,
+    1.5px 6.6px, 1.5px calc(100% - 6.6px), 6.6px calc(100% - 1.5px),
+    calc(100% - 6.6px) calc(100% - 1.5px), calc(100% - 1.5px) calc(100% - 6.6px),
+    calc(100% - 1.5px) 6.6px, calc(100% - 6.6px) 1.5px, 6.6px 1.5px, 1.5px 6.6px
+  );
+  --ring-panel: polygon(
+    2px 10px, 10px 2px, calc(100% - 12px) 2px, calc(100% - 2px) 11px,
+    calc(100% - 2px) calc(100% - 10px), calc(100% - 10px) calc(100% - 2px),
+    10px calc(100% - 2px), 2px calc(100% - 10px), 2px 10px,
+    4.5px 11px, 4.5px calc(100% - 11px), 11px calc(100% - 4.5px),
+    calc(100% - 11px) calc(100% - 4.5px), calc(100% - 4.5px) calc(100% - 11px),
+    calc(100% - 4.5px) 12px, calc(100% - 13px) 4.5px, 11px 4.5px, 4.5px 11px
+  );
+  --raised: drop-shadow(0 3px 0 var(--wood-edge)) drop-shadow(0 8px 14px var(--shade));
+  --raised-down: drop-shadow(0 1px 0 var(--wood-edge)) drop-shadow(0 3px 6px var(--shade));
+}
+
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --sea-top: #1d3c4a;
+  --sea-mid: #17323d;
+  --sea-deep: #0d1f28;
+  --paper: #1f2c2c;
+  --paper-low: #2b3a3a;
+  --slab: #243333;
+  --wood-edge: #b98a4a;
+  --wood-side: #7e5a2b;
+  --rim: #4e6261;
+  --ink: #fff3da;
+  --ink-muted: #c2b8a3;
+  --accent: #ffd58a;
+  --accent-ink: #1f231d;
+  --accent-edge: #9b7032;
+  --gold: #ffd58a;
+  --gold-edge: #a37435;
+  --gold-ink: #251b10;
+  --ok-dot: #79d4a6;
+  --shade: rgb(4 12 18 / 0.54);
+  --focus: #ffd58a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, var(--sea-top) 0%, var(--sea-mid) 56%, var(--sea-deep) 100%);
+  color: var(--ink);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+
+.stage-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* 0ms First-Paint Poster & WebGL Fallback */
+.poster-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 44%, var(--sea-top) 0%, var(--sea-mid) 54%, var(--sea-deep) 100%);
+  transition: opacity 420ms ease-out;
+  pointer-events: none;
+}
+
+.poster-backdrop.is-hidden {
+  opacity: 0;
+}
+
+.poster-backdrop.is-fallback {
+  opacity: 1;
+  z-index: 2;
+}
+
+.poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  filter: saturate(0.95);
+}
+
+.poster-backdrop.is-fallback .poster-img {
+  opacity: 1;
+  filter: none;
+}
+
+.canvas-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.canvas-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.confetti-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+}
+
+/* =========================================================================
+   CENTERED MACHINED BRASS SPYGLASS LENS OVERLAY
+   ========================================================================= */
+.lens-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.lens-stamps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lens-stamp {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: #fff6db;
+  background: rgb(11 38 42 / 0.92);
+  clip-path: var(--cut-btn);
+}
+
+.lens-stamp::before,
+.lens-caption::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(255 218 134 / 0.78);
+  clip-path: var(--ring-btn-thin);
+  pointer-events: none;
+}
+
+.lens-stamp.is-handoff {
+  font-size: 11px;
+  color: #9bf7df;
+  transform: translate(-50%, -50%);
+}
+
+.lens-stamp.is-handoff::before {
+  background: rgb(134 240 216 / 0.72);
+}
+
+.lens-ring {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: drop-shadow(0 6px 14px rgb(6 18 22 / 0.48));
+}
+
+.lens-bezel-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lens-caption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff3da;
+  background: rgb(14 38 42 / 0.94);
+  clip-path: var(--cut-btn);
+}
+
+/* =========================================================================
+   FLOATING COURTYARD ROLE TAG & PET EMOTES
+   ========================================================================= */
+.courtyard-card {
+  position: absolute;
+  z-index: 10;
+  transform: translate(-50%, calc(-100% - 10px));
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: var(--cut-btn);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+  filter: drop-shadow(0 6px 12px var(--shade));
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.courtyard-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+.courtyard-name {
+  font-weight: 700;
+}
+
+.courtyard-role {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.emote-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pet-emote {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 5px 10px;
+  clip-path: var(--cut-btn);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -2px 0 var(--wood-edge);
+  animation: emote-float 920ms cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+.pet-emote.is-spin {
+  z-index: 4;
+  padding: 6px 12px;
+  font-size: 14px;
+  background: var(--slab);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--gold-edge);
+  animation-duration: 1150ms;
+}
+
+.pet-emote svg {
+  width: 15px;
+  height: 15px;
+}
+
+@keyframes emote-float {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.72;
+  }
+  20% {
+    opacity: 1;
+    translate: 0 -8px;
+    scale: 1.06;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -46px;
+    scale: 0.94;
+  }
+}
+
+/* =========================================================================
+   HUD CHROME (EXACT ORCAMILY STILL-HOVER + 2PX PRESS-BOUNCE PHYSICS!)
+   ========================================================================= */
+.hud-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.hud-chrome button,
+.hud-chrome a,
+.hud-chrome .install-plaque,
+.hud-chrome .tool-group,
+.hud-chrome .brand-plate,
+.hud-chrome .brand-meta-plate,
+.hud-chrome .pass-strip {
+  pointer-events: auto;
+}
+
+button,
+a {
+  font-family: inherit;
+  color: inherit;
+  text-decoration: none;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* STILL :hover (0px translation, 0 color flash, clipped clean!), CRISP 2px :active press & 180ms rebound */
+.wood-icon-btn,
+.tool-btn,
+.copy-btn,
+.github-link,
+.wood-mini-btn,
+.postcard-btn {
+  position: relative;
+  transition: translate 180ms cubic-bezier(0.2, 1.5, 0.5, 1), filter 120ms ease;
+}
+
+.wood-icon-btn:disabled,
+.tool-btn:disabled,
+.tool-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wood-icon-btn:hover,
+.tool-btn:hover,
+.copy-btn:hover,
+.github-link:hover,
+.wood-mini-btn:hover,
+.postcard-btn:hover {
+  translate: 0 0;
+}
+
+.wood-icon-btn:not(:disabled):active,
+.tool-btn:not(:disabled):active,
+.copy-btn:active,
+.github-link:active,
+.wood-mini-btn:active,
+.postcard-btn:active {
+  translate: 0 2px;
+  transition-duration: 55ms;
+}
+
+/* 8-sided chamfered focus ring clipped cleanly inside polygon edges (zero severed corners!) */
+:is(.wood-icon-btn, .tool-btn, .copy-btn, .wood-mini-btn, .postcard-btn, .github-link):focus-visible {
+  outline: none;
+}
+
+:is(.wood-icon-btn, .tool-btn, .copy-btn, .wood-mini-btn, .postcard-btn):focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--focus);
+  clip-path: var(--ring-btn);
+  pointer-events: none;
+}
+
+.github-link:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--focus);
+  clip-path: var(--ring-panel);
+  pointer-events: none;
+}
+
+.copy-btn:focus-visible::after {
+  background: var(--gold);
+}
+
+.ui-svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: block;
+}
+
+.ui-svg-sm {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: block;
+}
+
+.ui-svg-xs {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  display: block;
+}
+
+/* Top Bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-plate,
+.brand-meta-plate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--slab);
+  clip-path: var(--cut-panel);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+  filter: drop-shadow(0 6px 12px var(--shade));
+}
+
+.brand-logo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.brand-meta-plate {
+  background: var(--paper);
+  gap: 10px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.brand-plugin-tag {
+  white-space: nowrap;
+}
+
+.offline-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper-low);
+  clip-path: var(--cut-btn);
+  white-space: nowrap;
+}
+
+.offline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok-dot);
+  flex: none;
+}
+
+.mobile-offline-dot {
+  display: none;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.wood-icon-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--slab);
+  color: var(--ink);
+  clip-path: var(--cut-btn);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+  filter: drop-shadow(0 5px 10px var(--shade));
+}
+
+.wood-icon-btn:active {
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--wood-edge);
+}
+
+.wood-icon-btn[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--gold-edge);
+}
+
+/* Gentle tactile invitation pulse on muted sound button until first user click */
+.wood-icon-btn.sound-invite::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: var(--gold);
+  clip-path: var(--ring-btn-thin);
+  opacity: 0;
+  animation: sound-chime-pulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sound-chime-pulse {
+  0% { opacity: 0.72; scale: 0.92; }
+  70% { opacity: 0; scale: 1.06; }
+  100% { opacity: 0; scale: 1.06; }
+}
+
+.lang-glyph {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.fallback-note {
+  align-self: center;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--paper);
+  clip-path: var(--cut-btn);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+}
+
+/* =========================================================================
+   BOTTOM FLOATING DECK
+   ========================================================================= */
+.bottom-deck-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pass-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: var(--cut-btn);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+  filter: drop-shadow(0 6px 12px var(--shade));
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.wood-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: 12px;
+  font-weight: 700;
+  clip-path: var(--cut-btn);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -2px 0 var(--gold-edge);
+  white-space: nowrap;
+}
+
+.bottom-deck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--paper);
+  clip-path: var(--cut-panel);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+  filter: drop-shadow(0 8px 14px var(--shade));
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  clip-path: var(--cut-btn);
+  white-space: nowrap;
+}
+
+.tool-btn[aria-selected='true'] {
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -2px 0 var(--gold-edge);
+}
+
+.install-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.install-plaque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  padding: 0 6px 0 14px;
+  background: var(--slab);
+  clip-path: var(--cut-panel);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+  filter: drop-shadow(0 8px 14px var(--shade));
+  min-width: 0;
+}
+
+.install-cmd {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+  clip-path: var(--cut-btn);
+  box-shadow: inset 0 1px 0 rgb(255 255 245 / 0.3), inset 0 -2px 0 var(--accent-edge);
+  flex: none;
+}
+
+.copy-btn.is-copied {
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -2px 0 var(--gold-edge);
+}
+
+.copy-btn.is-copy-failed {
+  background: #b54534;
+  color: #fff8ee;
+  box-shadow: inset 0 1px 0 rgb(255 255 245 / 0.25), inset 0 -2px 0 #70261b;
+}
+
+.copy-toast {
+  white-space: nowrap;
+}
+
+.github-mark-svg {
+  display: none;
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 48px;
+  padding: 0 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  clip-path: var(--cut-panel);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+  filter: drop-shadow(0 8px 14px var(--shade));
+  white-space: nowrap;
+  flex: none;
+}
+
+/* =========================================================================
+   BOARDING PASS POSTCARD MODAL
+   ========================================================================= */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(12 26 28 / 0.56);
+}
+
+.postcard-dialog {
+  width: min(500px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: var(--cut-card);
+  box-shadow: inset 0 2px 0 var(--rim), inset 0 -4px 0 var(--wood-edge);
+  filter: drop-shadow(0 18px 34px rgb(8 20 24 / 0.45));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.postcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.postcard-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.postcard-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.postcard-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.modal-close-x {
+  width: 40px;
+  height: 40px;
+}
+
+.postcard-frame {
+  margin: 0;
+  padding: 6px;
+  background: var(--paper-low);
+  clip-path: var(--cut-panel);
+  box-shadow: inset 0 1px 0 var(--rim);
+}
+
+.postcard-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  clip-path: var(--cut-btn);
+}
+
+.postcard-stamps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stamp-tag {
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--paper-low);
+  color: var(--ink);
+  clip-path: var(--cut-btn);
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp-ok {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.postcard-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.postcard-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  background: var(--slab);
+  color: var(--ink);
+  clip-path: var(--cut-btn);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--wood-edge);
+}
+
+.postcard-btn-primary {
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -3px 0 var(--gold-edge);
+}
+
+.postcard-btn-quiet {
+  margin-left: auto;
+  background: var(--paper-low);
+}
+
+/* =========================================================================
+   RESPONSIVE: COMPACT DESKTOP & MOBILE (<= 430px ZERO OVERFLOW, >= 44px TAPS)
+   ========================================================================= */
+@media (max-width: 960px) {
+  .brand-plugin-tag {
+    display: none;
+  }
+
+  .bottom-deck {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .tool-group {
+    width: min(380px, 100%);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tool-btn {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .install-cluster {
+    width: min(460px, 100%);
+  }
+
+  .install-plaque {
+    flex: 1;
+    height: 46px;
+  }
+
+  .github-link {
+    height: 46px;
+  }
+}
+
+@media (max-width: 520px) {
+  .hud-chrome {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)) 10px;
+  }
+
+  .brand-plate {
+    height: 44px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .brand-logo {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-name {
+    font-size: 16px;
+  }
+
+  .mobile-offline-dot {
+    display: inline-block;
+  }
+
+  .brand-meta-plate {
+    display: none;
+  }
+
+  .top-actions {
+    gap: 5px;
+  }
+
+  .wood-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pass-strip {
+    max-width: 100%;
+    font-size: 11.5px;
+    gap: 6px;
+    padding: 4px 5px 4px 9px;
+  }
+
+  .tool-group {
+    width: 100%;
+  }
+
+  .tool-btn {
+    min-height: 44px;
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  .install-cluster {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .install-plaque {
+    height: 44px;
+    padding: 0 4px 0 8px;
+    gap: 5px;
+  }
+
+  .install-cmd {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+
+  .copy-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 7px;
+  }
+
+  .github-link {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    clip-path: var(--cut-btn);
+  }
+
+  .github-link:focus-visible::after {
+    clip-path: var(--ring-btn);
+  }
+
+  .github-mark-svg {
+    display: block;
+  }
+
+  .github-text,
+  .github-ext-svg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
