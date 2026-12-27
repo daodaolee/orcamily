@@ -46,7 +46,7 @@ Orca installs plugins directly from GitHub release tags (using the prebuilt `dis
 orca plugin install daodaolee/orcamily --json
 # Inspect capabilities & fingerprint, then re-run:
 orca plugin install daodaolee/orcamily --approve <fingerprint> --json
-orca plugin open local.orcamily --panel island --json
+orca plugin open daodaolee.orcamily --panel island --json
 ```
 
 ### Or Clone and Build Locally (Contributors)
