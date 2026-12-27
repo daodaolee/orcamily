@@ -1,0 +1,21 @@
+{
+  "name": "orcamily",
+  "version": "0.9.1",
+  "private": true,
+  "type": "module",
+  "description": "3D Low-poly island Orca plugin for inspecting your Orca bots, capability boundaries, and causal provenance.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/three": "^0.174.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2"
+  }
+}

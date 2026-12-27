@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate, Typecheck (ES2022+DOM), Test, Build & Audit Harness
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate JSON manifests and schemas
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const readJson = (relPath) => JSON.parse(fs.readFileSync(relPath, 'utf8'));
+
+          const pkg = readJson('package.json');
+          assert.equal(typeof pkg.name, 'string', 'package.json must declare a name');
+          assert.equal(typeof pkg.scripts?.build, 'string', 'package.json must define build script');
+          assert.equal(typeof pkg.scripts?.typecheck, 'string', 'package.json must define typecheck script');
+          assert.equal(typeof pkg.scripts?.test, 'string', 'package.json must define test script');
+
+          readJson('tsconfig.json');
+          readJson('.github/labels.json');
+          readJson('governance/skills-manifest.json');
+          readJson('governance/exceptions.json');
+          readJson('piton/.piton-manifest.json');
+          readJson('piton/locales/zh.json');
+
+          const manifest = readJson('orca-plugin.json');
+          assert.equal(manifest.manifestVersion, 2, 'orca-plugin.json manifestVersion must be 2');
+          assert.equal(manifest.id, 'orcamily', 'orca-plugin.json id must be orcamily');
+          assert.equal(manifest.execution, 'trusted-worker', 'execution must be trusted-worker');
+          assert.ok(Array.isArray(manifest.contributes?.panels) && manifest.contributes.panels.length >= 1);
+          assert.ok(Array.isArray(manifest.contributes?.commands) && manifest.contributes.commands.length >= 1);
+
+          const ALLOWED_CAPABILITIES = new Set([
+            'storage:own',
+            'workspace:read',
+            'agent:read',
+            'automation:read',
+          ]);
+          const declaredKinds = (manifest.capabilities ?? []).map((cap) => cap?.kind);
+          for (const kind of declaredKinds) {
+            assert.ok(ALLOWED_CAPABILITIES.has(kind), `Unexpected capability: ${String(kind)}`);
+          }
+          for (const required of ALLOWED_CAPABILITIES) {
+            assert.ok(declaredKinds.includes(required), `Missing capability: ${required}`);
+          }
+
+          let validatedConfigCount = 0;
+          for (const dir of ['config', path.join('src', 'config')]) {
+            if (!fs.existsSync(dir)) continue;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
+              const rel = path.join(dir, entry.name);
+              const parsed = readJson(rel);
+              assert.ok(parsed && typeof parsed === 'object', `${rel} must be a JSON object`);
+              validatedConfigCount++;
+            }
+          }
+
+          const schema = readJson(path.join('config', 'orcamily.schema.json'));
+          assert.equal(typeof schema.$schema, 'string');
+          assert.equal(schema.type, 'object');
+          assert.ok(schema.properties && typeof schema.properties === 'object');
+
+          console.log(`Manifest & schema validation passed (${validatedConfigCount} config JSON files)`);
+          EOF
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Enforce strict Orca host DOM types (ES2022 + DOM, zero DOM.Iterable)
+        run: node scripts/check-host-types.mjs
+
+      - name: Run unit, provenance, OSS privacy & 3D geometry tests
+        run: npm test
+
+      - name: Build plugin bundle (< 1 MiB per file, < 50 MiB total)
+        run: npm run build
+
+      - name: Verify committed dist/ bundle is fresh
+        run: git diff --exit-code -- dist/
+
+      - name: Scan privacy, secret patterns & zero-network panel/source
+        run: node scripts/check-privacy.mjs
+
+      - name: Validate piton records & scripts (zero bytecode)
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 -B -c "import pathlib; [compile(p.read_bytes(), str(p), 'exec') for p in sorted(pathlib.Path('piton/scripts').glob('*.py'))]"
+          python3 -B piton/scripts/check_small_change.py --help >/dev/null
+          python3 -B piton/scripts/check_small_change.py .
+          python3 -B piton/scripts/check_feature_records.py .
+          python3 -B piton/scripts/check_hotfix_records.py .
+          python3 -B piton/scripts/check_discovery_records.py .
+
+      - name: Audit self-evolving harness, M5 exceptions, doc paths & capability lock
+        run: node scripts/audit-harness.mjs
+
+      - name: Check C6 readability across repository
+        run: node scripts/check-readability.mjs --all

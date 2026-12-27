@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "description": "M5 time-boxed exception ledger for MUST rules in piton/constitution.md. Expired active entries fail scripts/audit-harness.mjs.",
+  "exceptions": [
+    {
+      "id": "EX-C6-001",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/worker/collector.ts",
+      "baselineLines": 2860,
+      "reason": "Pre-Phase-1 collector combining 3-tier discovery, schema validation, bilingual classifier, ring layout, and host/CLI probing; split incrementally on next L2 collector change.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-002",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/worker/provenance.ts",
+      "baselineLines": 1855,
+      "reason": "Pre-Phase-1 causal provenance parser, bounded realpath reader, excerpt verifier, and snapshot sanitizer; split pure parsers from fs adapters on next L2 provenance refactor.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-003",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/scene/environment.ts",
+      "baselineLines": 1845,
+      "reason": "Pre-Phase-1 procedural low-poly cliff terrain, coastal props, piers, and foliage placement tables.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-004",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/scene/buildings.ts",
+      "baselineLines": 1625,
+      "reason": "Pre-Phase-1 10 courtyard building rigs, GLB hydration, procedural fallbacks, and MilestoneRig stele ring.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-005",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/scene/islandScene.ts",
+      "baselineLines": 1355,
+      "reason": "Pre-Phase-1 WebGL scene orchestrator, adaptive 60/30/0fps clock, safe-rect framing, and raycast picking.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-006",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/hud.ts",
+      "baselineLines": 1080,
+      "reason": "Pre-Phase-1 HUD controller; new modes, cards, and chronicle helpers already route to src/panel/ui/* and registry.ts.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-007",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/styles.css",
+      "baselineLines": 1080,
+      "reason": "Pre-Phase-1 unified day/night paper-and-stone theme tokens, chamfered controls, and responsive panel rules.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-008",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/scene/assets.ts",
+      "baselineLines": 830,
+      "reason": "Pre-Phase-1 GLB loader, procedural textures, PBR material hydration, and disposal helpers.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-009",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/audio.ts",
+      "baselineLines": 815,
+      "reason": "Pre-Phase-1 zero-asset procedural Web Audio pentatonic synthesizer and interaction SFX.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-010",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/scene/bridges.ts",
+      "baselineLines": 600,
+      "reason": "Pre-Phase-1 3D capability arcs, verified-transfer curves, historical steles, and paper-glider flight.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-011",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/scene/palette.ts",
+      "baselineLines": 555,
+      "reason": "Pre-Phase-1 day/night lighting palette interpolation and responsive Hor+ safe-framing camera solver.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-012",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/scene/westies.ts",
+      "baselineLines": 525,
+      "reason": "Pre-Phase-1 Westie character rig, 7.5-8.2m LOD hysteresis, 10 prop mounts, and diegetic state animations.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-013",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/i18n.ts",
+      "baselineLines": 410,
+      "reason": "Pre-Phase-1 bilingual zh/en translation dictionary co-located for key parity.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-014",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/worker.test.ts",
+      "baselineLines": 405,
+      "reason": "Pre-Phase-1 Orca host/worker integration test suite covering caching, singleflight, and panel RPC.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-015",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/panel/scene/oceanShader.ts",
+      "baselineLines": 395,
+      "reason": "Pre-Phase-1 custom GLSL coastal water, anisotropic night shimmer, and shoreline surf shader.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-016",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/protocol.ts",
+      "baselineLines": 370,
+      "reason": "Pre-Phase-1 shared worker-panel TypeScript contract types and unified secret redactor.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-017",
+      "rule": "C6.file-max-300-lines",
+      "scope": "src/worker.ts",
+      "baselineLines": 325,
+      "reason": "Pre-Phase-1 Orca worker entry point near 300-line boundary.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-019",
+      "rule": "C6.file-max-300-lines",
+      "scope": "tests/provenance.test.ts",
+      "baselineLines": 1120,
+      "reason": "Pre-Phase-1 causal provenance, redaction, and bounded-read regression suite; add new domain suites as separate tests/*.test.ts files.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-020",
+      "rule": "C6.file-max-300-lines",
+      "scope": "tests/scene-geometry.test.ts",
+      "baselineLines": 1055,
+      "reason": "Pre-Phase-1 3D GLB budget, grounding, camera framing, and transfer glider regression suite.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    },
+    {
+      "id": "EX-C6-021",
+      "rule": "C6.file-max-300-lines",
+      "scope": "tests/oss-config.test.ts",
+      "baselineLines": 525,
+      "reason": "Pre-Phase-1 3-tier OSS config, 0-28 bot layout scaling, and privacy gate test suite.",
+      "createdAt": "2026-12-27",
+      "expiresAt": "2027-06-30",
+      "approvedBy": "Repository Owner (Phase 1 Baseline)",
+      "status": "active"
+    }
+  ]
+}

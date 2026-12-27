@@ -1,0 +1,92 @@
+name: Draft Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag to package as Draft (e.g. v0.9.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  draft-release:
+    name: Verify, Package & Create Draft Release (Human Sign-Off Required)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify release tag matches package.json and orca-plugin.json version
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+        run: |
+          REL_TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          EXPECTED="${REL_TAG#v}"
+          EXPECTED="${EXPECTED}" node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const expected = process.env.EXPECTED;
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const manifest = JSON.parse(fs.readFileSync('orca-plugin.json', 'utf8'));
+          assert.equal(pkg.version, expected, `package.json (${pkg.version}) !== tag (${expected})`);
+          assert.equal(manifest.version, expected, `orca-plugin.json (${manifest.version}) !== tag (${expected})`);
+          console.log(`Verified release tag v${expected} matches package.json and orca-plugin.json`);
+          EOF
+
+      - name: Run full verification & privacy gates
+        run: |
+          npm run typecheck
+          node scripts/check-host-types.mjs
+          npm test
+          npm run build
+          git diff --exit-code -- dist/
+          node scripts/check-privacy.mjs
+          node scripts/audit-harness.mjs
+          node scripts/check-readability.mjs --all
+
+      - name: Package clean Orca plugin archive
+        id: pkg
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+        run: |
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          ARCHIVE="orcamily-${TAG}.tar.gz"
+          STAGE="$(mktemp -d)/orcamily"
+          mkdir -p "${STAGE}"
+          cp -R orca-plugin.json package.json LICENSE ASSETS-LICENSE.md README.md README.zh-CN.md GUIDE.md GUIDE.zh-CN.md SECURITY.md config src dist "${STAGE}/"
+          tar -czf "${ARCHIVE}" -C "$(dirname "${STAGE}")" orcamily
+          sha256sum "${ARCHIVE}" > "${ARCHIVE}.sha256"
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "archive=${ARCHIVE}" >> "${GITHUB_OUTPUT}"
+
+      - name: Create Draft GitHub Release (never auto-publishes)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_TAG: ${{ steps.pkg.outputs.tag }}
+          ARCHIVE: ${{ steps.pkg.outputs.archive }}
+        run: |
+          gh release create "${REL_TAG}" \
+            "${ARCHIVE}" \
+            "${ARCHIVE}.sha256" \
+            --draft \
+            --verify-tag=false \
+            --title "Orcamily ${REL_TAG}" \
+            --generate-notes

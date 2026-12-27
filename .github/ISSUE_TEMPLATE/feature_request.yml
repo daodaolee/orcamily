@@ -1,0 +1,63 @@
+name: Feature Request
+description: Propose a new capability, extension seam, courtyard archetype, or observability improvement
+title: "[Feature]: "
+labels: ["enhancement", "status:needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Observability Gap
+      description: What real workflow or bot-inspection problem does this solve? (See piton/constitution.md C1/C13.)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: extension_fit
+    attributes:
+      label: Extension Point / Layer Fit
+      description: Which local seam in docs/EXTENSIBILITY.md or openspec/project.md fits best?
+      options:
+        - Dock Mode (src/panel/registry.ts)
+        - Chronicle Story Kind (src/panel/registry.ts + ui/stories.ts)
+        - Panel Card / Field Book Reader (src/panel/ui/cards.ts)
+        - 3D Scene Toy (IslandScenePlugin in src/panel/scene/plugins.ts)
+        - Collector / Provenance Rule (src/worker/)
+        - Config Schema / Agent Onboarding SOP (config/ + GUIDE.md)
+        - Not sure / Cross-layer change
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how the interaction, data flow, or visual cue should behave.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Idea (Given / When / Then)
+      description: Optional. Sketch one happy-path and one empty/degraded/narrow-viewport scenario.
+      placeholder: |
+        Given an island in Auto mode with 3 residents
+        When the user selects ...
+        Then ...
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Optional. Could an existing view or config option solve this without new UI surface?
+
+  - type: checkboxes
+    id: invariants
+    attributes:
+      label: Repository Invariant Alignment
+      description: Orcamily enforces strict local-only, read-only, and lightweight bundle guarantees.
+      options:
+        - label: Works offline with zero outbound network requests
+        - label: Preserves strictly read-only access to user bot files (~/.orca/bots/*)
+        - label: Fits within Orca's < 1 MiB per-file and < 50 MiB total package budgets
+        - label: Requires no extra permissions beyond storage:own, workspace:read, agent:read, automation:read

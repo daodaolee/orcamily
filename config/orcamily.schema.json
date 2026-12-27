@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/daodaolee/orcamily/main/config/orcamily.schema.json",
+  "title": "Orcamily Island Configuration",
+  "description": "Personal or demo Orcamily island configuration stored at ~/.orca/orcamily.json (mode 0600, never committed).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "islandName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "milestonesPath": {
+      "type": ["string", "null"],
+      "description": "Optional path to a Markdown milestones log (e.g. ~/workspace/MILESTONES.md)."
+    },
+    "indexPath": {
+      "type": ["string", "null"],
+      "description": "Optional path to a Markdown workspace index file."
+    },
+    "lineagePath": {
+      "type": ["string", "null"],
+      "description": "Optional path to verified cross-bot handoff lineage JSON (defaults to ~/.orca/orcamily-lineage.json)."
+    },
+    "allowedRoots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Additional read-only directory roots allowed for provenance verification and avatar loading."
+    },
+    "retiredPredecessors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "anchorBotId"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "anchorBotId": { "type": "string", "minLength": 1 },
+          "aliases": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "dayColor", "nightColor", "shortDesc"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "dayColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "nightColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "shortDesc": { "type": "string" }
+        }
+      }
+    },
+    "boundaryCards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "tag", "botIds", "title", "sharedAspect", "splits", "conclusion"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "tag": { "type": "string", "minLength": 1 },
+          "botIds": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "sharedAspect": { "type": "string" },
+          "splits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["botId", "botName", "focus"],
+              "properties": {
+                "botId": { "type": "string", "minLength": 1 },
+                "botName": { "type": "string", "minLength": 1 },
+                "focus": { "type": "string" }
+              }
+            }
+          },
+          "conclusion": { "type": "string" }
+        }
+      }
+    },
+    "bots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "orcaBotId": { "type": "string" },
+          "name": { "type": "string", "minLength": 1 },
+          "courtyardName": { "type": "string" },
+          "district": {
+            "type": "string",
+            "enum": ["central", "harbor", "ridge", "bay"]
+          },
+          "districtLabel": { "type": "string" },
+          "position": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": { "type": "number" }
+          },
+          "facingAngle": { "type": "number" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "archetype": {
+            "type": "string",
+            "enum": ["engineering", "content", "media", "ops", "general"]
+          },
+          "isBareStarter": { "type": "boolean" },
+          "avatar": { "type": ["string", "null"] },
+          "prop": {
+            "type": "string",
+            "enum": [
+              "glasses",
+              "collar-ring",
+              "narrow-shades",
+              "wechat-ball",
+              "black-pen",
+              "orange-headphones",
+              "bowlcut-chain",
+              "yellow-hardhat",
+              "blue-beanie",
+              "baguette"
+            ]
+          },
+          "propLabel": { "type": "string" },
+          "building": {
+            "type": "string",
+            "enum": [
+              "beacon-plaza",
+              "warm-paw-cabin",
+              "glass-pavilion",
+              "printshop",
+              "letter-pavilion",
+              "soundstage",
+              "observatory-spire",
+              "precision-workshop",
+              "twin-lighthouse",
+              "granary-library"
+            ]
+          },
+          "botDir": { "type": "string" },
+          "boundRepos": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "aliases": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "demoRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional synthetic runtime fixtures used only when rendering Demo mode.",
+      "properties": {
+        "botStates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "soulTagline": { "type": "string" },
+              "state": {
+                "type": "string",
+                "enum": ["working", "attention", "scheduled", "idle"]
+              },
+              "stateLabel": { "type": "string" },
+              "chatCount": { "type": "integer", "minimum": 0 },
+              "activeItemTitle": { "type": "string" },
+              "automationName": { "type": "string" },
+              "automationSchedule": { "type": "string" }
+            }
+          }
+        },
+        "handoffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "date", "fromBotId", "toBotId", "title", "summary", "before", "why", "after"],
+            "properties": {
+              "id": { "type": "string" },
+              "date": { "type": "string" },
+              "fromBotId": { "type": "string" },
+              "toBotId": { "type": "string" },
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "before": { "type": "string" },
+              "why": { "type": "string" },
+              "after": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

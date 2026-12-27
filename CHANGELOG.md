@@ -1,0 +1,97 @@
+# Changelog
+
+Purpose: Document notable user-facing, architectural, and governance milestones across Orcamily releases.
+
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+---
+
+## [Unreleased]
+
+### Added
+- **Self-Evolving Engineering Governance (`Phase 1–1.5`)**: Added bilingual `AGENTS.md`, `piton/` engineering constitution (`v0.6.0-orcamily.1`, `M1–M6` + `C1–C13`) and `L0–L3` risk-tiering guide, `openspec/` canonical Glossary + 3-layer DDD map + `000-baseline-v09` traceability matrix, `governance/` (`skills-manifest.json`, `EVOLUTION.md` `EVO-001..007`, `exceptions.json`, and `稳妥档` `autonomy-policy.md`), and neutral Demo Island screenshots under `docs/screenshots/`.
+- **Zero-Dependency Verification Sensors**: Added `scripts/check-host-types.mjs` (`lib: ["ES2022", "DOM"]` `TS2488` gate), `scripts/check-privacy.mjs` (`PRIVACY_HITS=0`, `AKIA*`/JWT/slug checks, and zero-network `src/` + `dist/` URL verification), `scripts/check-readability.mjs` (`C6` `--all` repository & `M5` baseline sensor), and `scripts/audit-harness.mjs` (skill review cadence, `M5` baseline/expiry, version parity, doc-path drift, and capability lock check).
+- **GitHub Community & Release Guardrails**: Added `.github/CODEOWNERS`, `CODE_OF_CONDUCT.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/{config,harness_feedback}.yml`, upgraded `bug_report.yml` & `feature_request.yml`, `.github/dependabot.yml`, `.github/labels.json`, upgraded `.github/workflows/ci.yml` (`dist/` freshness & `--all` readability), and tag-verified draft-only `.github/workflows/release.yml`.
+
+### Security
+- **Confined `lineagePath` & `orcamily.json` Reads (`C11`)**: Routed `orcamily.json` and `lineagePath` through `fs.realpath` root confinement, regular-file checks, and the `192 KiB` read cap (`readBoundedSafeFile`), and neutralized the `observatory-spire` building archetype across protocol, schema, and docs.
+
+---
+
+## [0.9.1] - 2026-12-27
+
+### Fixed
+- **Chamfered Tactile Button Clipping**: Clipped hover and focus states cleanly inside polygon-chamfered HUD buttons while preserving still-hover (`0px`) and `2px` active press feedback.
+- **3-Tier Iframe Clipboard Fallback**: Hardened `copyTextSafe` across sandboxed panel iframes (`navigator.clipboard` → offscreen `execCommand('copy')` → worker bridge fallback) and polished Doorplate glider affordances.
+
+---
+
+## [0.9.0] - 2026-12-26
+
+### Added
+- **Faceted Low-Poly HUD, Waiting-Mail Inbox & Monthly Trail**: Connected the top-right waiting inbox (`0` confirmed empty, `n+` partial, `?` offline), spatial Resident Field Book (`Work`, `Activity`, `History`, `Doorplate`), and monthly stepping-stone Chronicle with one-shot paper-glider transfer replay.
+- **Independent Per-Citation Verification**: Verified each cited line independently (`matched`, `moved`, `lineOnly`, `missing`) while preserving original `citedLine` references alongside relocated disk excerpts.
+
+### Fixed
+- **Policy-Release vs Handoff Guard**: Routed policy-release and governance rule entries to `journal` (`Decision`) with faceted beat icons rather than directional 3D transfer arcs, and excluded multi-bot rosters from generating mention bridges.
+
+---
+
+## [0.8.0] - 2026-12-24
+
+### Added
+- **Icon-Free 3-View Dock & Local Extensibility Seams**: Introduced declarative registries in `src/panel/registry.ts` and `src/panel/scene/plugins.ts` (`docs/EXTENSIBILITY.md`) for Dock modes (`Overview`, `Lens`, `Lineage`), Chronicle story seals, Panel cards, and single-clock 3D scene plugins.
+- **Keyboard Chronicle Trail**: Added stamped date navigation, serpentine day stones, and pausable story reading framed cleanly around open HUD panels.
+
+---
+
+## [0.7.0] - 2026-12-22
+
+### Added
+- **Tactile Paper-and-Stone Bilingual HUD**: Rebuilt bilingual (`zh` / `en`) island controls, revision-fenced source transactions, accessible copy previews, and offline panel bundle.
+
+### Fixed
+- **Orca Host Type Compatibility (`TS2488`)**: Eliminated `DOM.Iterable` assumptions when iterating DOM collections so Orca host-generated `.orca/types` compile with zero errors.
+
+---
+
+## [0.6.0] - 2026-12-20
+
+### Added
+- **Universal 3-Tier Open-Source Discovery**: Decoupled all personal configuration into Tier 1 `custom` (`~/.orca/orcamily.json` + `config/orcamily.schema.json`), Tier 2 `auto` (zero-config read-only `~/.orca/bots/*` scan with bilingual 5-archetype classifier and dynamic `0..24+` ring scaling), and Tier 3 `demo` (instant 5-bot neutral fixture).
+- **Agent-Native Onboarding & OSS Docs**: Added 4-step read-only onboarding SOP (`GUIDE.md` / `GUIDE.zh-CN.md`), `SECURITY.md`, `ASSETS-LICENSE.md`, `CONTRIBUTING.md`, low-poly Westie SVG avatar badges, and bare-checkout CI type stubs.
+
+---
+
+## [0.5.0] - 2026-12-18
+
+### Changed
+- **Adaptive 60fps WebGL Pass**: Added `1.5` DPR cap, static on-demand `1536×1536` shadow map, `MeshStandardMaterial` unification, `6.0k` distance Westie LOD with `7.5–8.2m` hysteresis, `60/30/0 fps` active/idle/hidden frame pacing, and coplanar roof/plinth Z-fighting fixes.
+
+---
+
+## [0.4.0] - 2026-12-16
+
+### Added
+- **Sculpted Courtyard Architecture & Cozy Audio**: Integrated handcrafted Blender 5.3.1 low-poly courtyard buildings (`buildings-north.glb`, `buildings-mid.glb`, `buildings-south.glb`, `studio-av.glb`) with day/night `WindowGlass` amber glow, strict JSON worker singleflight/TTL cache, and default-muted pentatonic Web Audio soundscape.
+
+---
+
+## [0.3.0] - 2026-12-14
+
+### Added
+- **Baked Sculpted Westie & BVH-Calibrated Props**: Added Blender 5.3.1 Cycles high-to-low PBR normal/roughness/AO bake pipeline for `westie-base.glb` and calibrated all 10 signature V3 props (`westie-props.glb`) against mesh BVH anchors.
+
+---
+
+## [0.2.0] - 2026-12-12
+
+### Added
+- **Causal Provenance Truth & Sculpted Archipelago**: Added `realpath`-confined `192 KiB` disk excerpt verification, unified `redactSecrets`, `SignalQuality` honesty (`confirmed | partial | unavailable`), tiered basalt cliff terrain, and custom GLSL shallow-to-deep ocean shader.
+
+---
+
+## [0.1.0] - 2026-12-10
+
+### Added
+- **Initial Orca Island Plugin**: Bootstrapped `orca-plugin.json` Manifest v2 `trusted-worker` + zero-network Three.js HTML panel, 5 resident archetypes, out-of-tree toolchain cache (`scripts/toolchain.mjs`), and `< 1 MiB` per-file packaging check.

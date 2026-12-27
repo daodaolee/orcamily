@@ -1,0 +1,248 @@
+{
+  "$schema": "./orcamily.schema.json",
+  "schemaVersion": 1,
+  "islandName": "Orcamily Demo Island · 示例小岛",
+  "milestonesPath": null,
+  "indexPath": null,
+  "lineagePath": null,
+  "allowedRoots": [],
+  "retiredPredecessors": [],
+  "tags": [
+    {
+      "id": "Engineering · 工程研发",
+      "label": "Engineering · 工程研发",
+      "dayColor": "#235B4B",
+      "nightColor": "#79C496",
+      "shortDesc": "Architecture, coding, automated tests, and build pipelines / 架构、编码、测试与工程交付"
+    },
+    {
+      "id": "Content · 内容创作",
+      "label": "Content · 内容创作",
+      "dayColor": "#A84D2A",
+      "nightColor": "#E59866",
+      "shortDesc": "Technical writing, docs, newsletters, and brand copy / 技术写作、文档、专栏与品牌文案"
+    },
+    {
+      "id": "Media · 音画工坊",
+      "label": "Media · 音画工坊",
+      "dayColor": "#2E5678",
+      "nightColor": "#8FA9C4",
+      "shortDesc": "Audio/video transcription, editing pipelines, and visual assets / 音视频转写、剪辑与视觉素材"
+    },
+    {
+      "id": "Ops & Infra · 运维基建",
+      "label": "Ops & Infra · 运维基建",
+      "dayColor": "#3B626E",
+      "nightColor": "#7BC2C9",
+      "shortDesc": "Deployments, servers, security guardrails, and scheduled checks / 部署、运维、安全与巡检"
+    },
+    {
+      "id": "General & Hub · 综合协同",
+      "label": "General & Hub · 综合协同",
+      "dayColor": "#5E5473",
+      "nightColor": "#B8A9D9",
+      "shortDesc": "Triage, research notes, cross-bot handoffs, and daily coordination / 分诊、调研笔记与跨 Bot 协同"
+    }
+  ],
+  "boundaryCards": [
+    {
+      "id": "demo-boundary-content-media",
+      "tag": "Content · 内容创作",
+      "botIds": ["demo-content", "demo-media"],
+      "title": "Quill · 内容书亭 × Reel · 音画影棚",
+      "sharedAspect": "Both publish outward-facing creative work / 同属对外内容创作工坊，共享品牌语调与素材规范。",
+      "splits": [
+        {
+          "botId": "demo-content",
+          "botName": "Quill · 内容书亭",
+          "focus": "Long-form docs, release posts, and editorial review / 负责长文、发布说明与去模板化审校。"
+        },
+        {
+          "botId": "demo-media",
+          "botName": "Reel · 音画影棚",
+          "focus": "Video cuts, audio transcripts, and storyboard visuals / 负责视频剪辑、音频转写与分镜素材。"
+        }
+      ],
+      "conclusion": "Keep separate by medium (text vs. audio-video pipeline) / 按文本出版与音视频流水线清晰分治。"
+    },
+    {
+      "id": "demo-boundary-eng-ops",
+      "tag": "Engineering · 工程研发",
+      "botIds": ["demo-engineering", "demo-ops"],
+      "title": "Forge · 工程工坊 × Beacon · 运维灯塔",
+      "sharedAspect": "Both maintain production software reliability / 共同守护代码质量与线上服务稳定性。",
+      "splits": [
+        {
+          "botId": "demo-engineering",
+          "botName": "Forge · 工程工坊",
+          "focus": "Feature implementation, refactoring, and TDD suites / 负责功能开发、重构与自动化测试。"
+        },
+        {
+          "botId": "demo-ops",
+          "botName": "Beacon · 运维灯塔",
+          "focus": "Containers, health checks, backups, and secret redaction / 负责容器运维、健康巡检与安全基线。"
+        }
+      ],
+      "conclusion": "Keep separate by lifecycle (build & test vs. runtime ops) / 按研发构建与线上值守清晰分工。"
+    }
+  ],
+  "bots": [
+    {
+      "id": "demo-general",
+      "orcaBotId": "demo-bot-general",
+      "name": "Atlas · 总控向导",
+      "courtyardName": "Beacon Plaza · 灯塔广场",
+      "district": "central",
+      "districtLabel": "Central Plaza · 中央广场",
+      "position": [0.0, 1.62, 0.4],
+      "facingAngle": 0.25,
+      "tags": ["General & Hub · 综合协同"],
+      "archetype": "general",
+      "avatar": null,
+      "prop": "glasses",
+      "propLabel": "Round Glasses · 黑框圆镜",
+      "building": "beacon-plaza",
+      "botDir": "",
+      "boundRepos": [],
+      "aliases": ["Atlas", "总控向导", "demo-general"]
+    },
+    {
+      "id": "demo-engineering",
+      "orcaBotId": "demo-bot-engineering",
+      "name": "Forge · 工程工坊",
+      "courtyardName": "Observatory Spire · 观测工坊",
+      "district": "ridge",
+      "districtLabel": "North Ridge · 工程高地",
+      "position": [-2.9, 2.82, -6.7],
+      "facingAngle": -0.18,
+      "tags": ["Engineering · 工程研发"],
+      "archetype": "engineering",
+      "avatar": null,
+      "prop": "yellow-hardhat",
+      "propLabel": "Safety Hardhat · 工程安全帽",
+      "building": "observatory-spire",
+      "botDir": "",
+      "boundRepos": [],
+      "aliases": ["Forge", "工程工坊", "demo-engineering"]
+    },
+    {
+      "id": "demo-content",
+      "orcaBotId": "demo-bot-content",
+      "name": "Quill · 内容书亭",
+      "courtyardName": "Letter Pavilion · 书信凉亭",
+      "district": "harbor",
+      "districtLabel": "Creator Harbor · 创作港口",
+      "position": [5.2, 0.72, 4.7],
+      "facingAngle": 0.55,
+      "tags": ["Content · 内容创作"],
+      "archetype": "content",
+      "avatar": null,
+      "prop": "black-pen",
+      "propLabel": "Ink Pen · 书信钢笔",
+      "building": "letter-pavilion",
+      "botDir": "",
+      "boundRepos": [],
+      "aliases": ["Quill", "内容书亭", "demo-content"]
+    },
+    {
+      "id": "demo-media",
+      "orcaBotId": "demo-bot-media",
+      "name": "Reel · 音画影棚",
+      "courtyardName": "Harbor Soundstage · 港湾影棚",
+      "district": "harbor",
+      "districtLabel": "Creator Harbor · 创作港口",
+      "position": [8.5, 0.62, 1.2],
+      "facingAngle": 0.92,
+      "tags": ["Media · 音画工坊", "Content · 内容创作"],
+      "archetype": "media",
+      "avatar": null,
+      "prop": "orange-headphones",
+      "propLabel": "Studio Headphones · 监听耳机",
+      "building": "soundstage",
+      "botDir": "",
+      "boundRepos": [],
+      "aliases": ["Reel", "音画影棚", "demo-media"]
+    },
+    {
+      "id": "demo-ops",
+      "orcaBotId": "demo-bot-ops",
+      "name": "Beacon · 运维灯塔",
+      "courtyardName": "Twin Lighthouse · 双子灯塔",
+      "district": "bay",
+      "districtLabel": "Supply Bay · 供给湾区",
+      "position": [-8.3, 0.9, -1.7],
+      "facingAngle": 0.78,
+      "tags": ["Ops & Infra · 运维基建", "General & Hub · 综合协同"],
+      "archetype": "ops",
+      "avatar": null,
+      "prop": "blue-beanie",
+      "propLabel": "Watch Beanie · 值守冷帽",
+      "building": "twin-lighthouse",
+      "botDir": "",
+      "boundRepos": [],
+      "aliases": ["Beacon", "运维灯塔", "demo-ops"]
+    }
+  ],
+  "demoRuntime": {
+    "botStates": {
+      "demo-general": {
+        "soulTagline": "Triage hub & cross-bot coordinator · 总控分诊与跨岛协同中枢",
+        "state": "idle",
+        "stateLabel": "风平浪静",
+        "chatCount": 5
+      },
+      "demo-engineering": {
+        "soulTagline": "Full-stack architecture & TDD builder · 全栈架构与自动化测试工坊",
+        "state": "working",
+        "stateLabel": "手头忙活中",
+        "chatCount": 8,
+        "activeItemTitle": "Implement zero-config discovery & strict JSON schema"
+      },
+      "demo-content": {
+        "soulTagline": "Bilingual technical writer & editorial studio · 双语技术写作与排版审校",
+        "state": "attention",
+        "stateLabel": "等主人拍板",
+        "chatCount": 4,
+        "activeItemTitle": "Review v1.0 release notes outline before publish"
+      },
+      "demo-media": {
+        "soulTagline": "Audio/video transcription & storyboard pipeline · 音视频转写与分镜剪辑流水线",
+        "state": "idle",
+        "stateLabel": "风平浪静",
+        "chatCount": 3
+      },
+      "demo-ops": {
+        "soulTagline": "Cloud health checks & secret-safe operations · 线上巡检与密钥脱敏基线守护",
+        "state": "scheduled",
+        "stateLabel": "巡航待命中",
+        "chatCount": 6,
+        "automationName": "Nightly Health Check · 夜间巡检",
+        "automationSchedule": "每日 02:00"
+      }
+    },
+    "handoffs": [
+      {
+        "id": "demo-handoff-triage-to-eng",
+        "date": "2026-12-20",
+        "fromBotId": "demo-general",
+        "toBotId": "demo-engineering",
+        "title": "Architecture Spec Handoff · 立项规范交接研发",
+        "summary": "Atlas handed off the one-page architecture spec to Forge for implementation.",
+        "before": "Initial exploration notes lived in the general triage folder.",
+        "why": "Dedicated engineering repository and CI gates keep delivery repeatable.",
+        "after": "Forge owns the codebase, automated test suite, and release builds."
+      },
+      {
+        "id": "demo-handoff-content-to-media",
+        "date": "2026-12-22",
+        "fromBotId": "demo-content",
+        "toBotId": "demo-media",
+        "title": "Launch Script to Video Cut · 脚本文案交接成片",
+        "summary": "Quill finalized the bilingual launch script and handed it to Reel for walkthrough recording.",
+        "before": "Copy and screen recordings were drafted in a single unstructured folder.",
+        "why": "Separating script editorial from video rendering speeds up iteration.",
+        "after": "Reel produces clean 60-second demo clips synced to Quill's release notes."
+      }
+    ]
+  }
+}

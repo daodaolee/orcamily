@@ -1,0 +1,112 @@
+[
+  {
+    "name": "bug",
+    "color": "d73a4a",
+    "description": "Verified defect in 3D scene, HUD, collector/provenance, or packaging"
+  },
+  {
+    "name": "enhancement",
+    "color": "235b4b",
+    "description": "New observability capability, local extension seam, or tactile UX polish"
+  },
+  {
+    "name": "governance",
+    "color": "5319e7",
+    "description": "Constitution, OpenSpec, autonomy policy, or risk-tiering update"
+  },
+  {
+    "name": "harness",
+    "color": "0052cc",
+    "description": "Self-evolving CI sensors, skills-manifest review, or test harness improvement"
+  },
+  {
+    "name": "documentation",
+    "color": "0075ca",
+    "description": "Documentation, onboarding SOP, or bilingual guide refinement"
+  },
+  {
+    "name": "security",
+    "color": "b60205",
+    "description": "Path confinement, secret redaction, privacy, or capability boundary defense"
+  },
+  {
+    "name": "dependencies",
+    "color": "0366d6",
+    "description": "Automated or audited dependency and toolchain updates"
+  },
+  {
+    "name": "area:scene-3d",
+    "color": "1d76db",
+    "description": "Three.js terrain, courtyard GLBs, Westie LODs/props, shaders, or framing"
+  },
+  {
+    "name": "area:hud",
+    "color": "c2e0c6",
+    "description": "Paper-and-stone HUD, Dock, Lens, Chronicle, Inbox, Field Book, or Web Audio"
+  },
+  {
+    "name": "area:provenance",
+    "color": "f9d0c4",
+    "description": "Worker collector, causal provenance parser, citation verification, or strict JSON"
+  },
+  {
+    "name": "area:onboarding",
+    "color": "fef2c0",
+    "description": "Agent-Native GUIDE.md, config/orcamily.schema.json, or 3-tier discovery"
+  },
+  {
+    "name": "area:build",
+    "color": "bfdadc",
+    "description": "Out-of-tree toolchain, esbuild bundle, <1 MiB budget, or host typecheck"
+  },
+  {
+    "name": "tier:L0",
+    "color": "ededed",
+    "description": "L0 Trivial: docs, comments, or single-token CSS tweak"
+  },
+  {
+    "name": "tier:L1",
+    "color": "0e8a16",
+    "description": "L1 Contained: single-module bug fix, regression test, or minor UI polish"
+  },
+  {
+    "name": "tier:L2",
+    "color": "fbca04",
+    "description": "L2 Cross-Module: protocol, collector rule, or extension seam (requires delta spec + review)"
+  },
+  {
+    "name": "tier:L3",
+    "color": "d93f0b",
+    "description": "L3 High-Impact: capabilities, security, licensing, or release (requires owner sign-off)"
+  },
+  {
+    "name": "status:needs-triage",
+    "color": "e4e669",
+    "description": "Awaiting Friday 22:00 Asia/Shanghai triage rubric evaluation"
+  },
+  {
+    "name": "status:needs-info",
+    "color": "d876e3",
+    "description": "Missing reproduction details, Orca version, or sourceMode context"
+  },
+  {
+    "name": "status:accepted",
+    "color": "0e8a16",
+    "description": "Passed Island-Fit and approved for delta spec / Draft PR implementation"
+  },
+  {
+    "name": "status:in-progress",
+    "color": "1d76db",
+    "description": "Active delta spec and Draft PR underway"
+  },
+  {
+    "name": "status:blocked",
+    "color": "b60205",
+    "description": "Blocked on upstream Orca Host API, asset license decision, or M3 clarification"
+  },
+  {
+    "name": "status:deferred",
+    "color": "cfd3d7",
+    "description": "Valid idea deferred outside current milestone scope"
+  }
+]

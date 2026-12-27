@@ -1,0 +1,46 @@
+name: Harness & Governance Feedback
+description: Report CI sensor false positives, escaped bug classes, overdue skill references, or documentation drift
+title: "[Harness]: "
+labels: ["governance", "harness", "status:needs-triage"]
+body:
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target Surface
+      options:
+        - CI Sensor (scripts/check-*.mjs or scripts/audit-harness.mjs)
+        - Skills Manifest (governance/skills-manifest.json)
+        - Constitution / Piton Risk Tiers (piton/*)
+        - OpenSpec / Canonical Glossary (openspec/*)
+        - AGENTS.md / Documentation Path Drift
+        - GitHub Workflow / Friday Triage Policy
+    validations:
+      required: true
+
+  - type: dropdown
+    id: feedback_kind
+    attributes:
+      label: Trigger Type (governance/EVOLUTION.md)
+      options:
+        - Escaped defect — add or tighten an automated sensor
+        - False positive / noisy check — recalibrate or retire rule
+        - Overdue review or upstream Orca / Three.js / Blender bump
+        - Documentation path or canonical Glossary drift
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Concrete Evidence
+      description: Paste the sanitized command output, PR/issue reference, or drifted file path that triggered this report.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Evolution & Falsification Trigger
+      description: What script, checklist, or skill entry should change, and how will we know if the change stops earning its cost? (Note M6 locks require owner sign-off.)
+    validations:
+      required: true

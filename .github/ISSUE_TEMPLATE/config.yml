@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ideas, Questions & Island Show-and-Tell (Discussions)
+    url: https://github.com/daodaolee/orcamily/discussions
+    about: Share custom courtyard layouts, ask setup questions, or brainstorm open-ended ideas before filing a spec.
+  - name: Private Security Vulnerability Report
+    url: https://github.com/daodaolee/orcamily/security/policy
+    about: Report secret-redaction, path-confinement, or permission vulnerabilities privately per SECURITY.md.

@@ -1,0 +1,94 @@
+name: Bug Report
+description: Report a bug in Orcamily (3D scene, HUD/inbox/chronicle, collector/provenance, onboarding, or build)
+title: "[Bug]: "
+labels: ["bug", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy first:** Redact personal home paths (use `~/.orca/...`), private bot names, API keys, and tokens before submitting.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - 3D Scene / WebGL / GLB Assets
+        - HUD / Field Book / Inbox / Audio
+        - Collector & Causal Provenance Engine
+        - Onboarding Guide / Config Schema
+        - Build / Packaging / Orca Host Types
+        - Documentation / Governance
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source_mode
+    attributes:
+      label: Island Source Mode
+      options:
+        - auto (zero-config ~/.orca/bots/* discovery)
+        - custom (~/.orca/orcamily.json)
+        - demo (5-bot neutral fixture)
+        - N/A (build, typecheck, or CLI load issue)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme_viewport
+    attributes:
+      label: Theme & Viewport
+      options:
+        - Day · Wide (>= 620px panel)
+        - Day · Narrow (< 620px sidebar)
+        - Night · Wide (>= 620px panel)
+        - Night · Narrow (< 620px sidebar)
+        - Both / Theme-independent
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear, concise description of the defect.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Load Orcamily in ...
+        2. Switch to Overview / Lens / Lineage ...
+        3. Click / press ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+      description: What observable behavior did you expect instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        - OS: (e.g., macOS 15.x / Linux / Windows)
+        - Orca version: (e.g., >= 1.4.291)
+        - Node.js version: (e.g., v22.x)
+        - Orcamily commit / tag:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized Logs or Screenshots
+      description: Optional. Strip usernames, local paths, and credentials before pasting.
+      render: shell

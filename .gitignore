@@ -1,0 +1,44 @@
+# Orca runtime & local config overrides
+.orca/
+*.local.json
+orcamily.local.json
+config/*.local.json
+src/config/*.local.json
+
+# Environment files & local secrets
+.env
+.env.*
+keys.env
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies, Python bytecode & logs
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+npm-debug.log*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+
+# Scratch renders, previews & Blender working files
+scratch/
+renders/
+tmp/
+*.blend
+*.blend1
+*-preview.png
+*-render.png
+blender/*.png
+
+# Raw high-poly source GLBs (keep bundled low-poly assets/models/*.glb tracked)
+assets/raw/
+assets/models/*-high*.glb
+assets/models/*-raw*.glb
+assets/models/*-source*.glb
+assets/models/*_512.glb
+blender/*.glb

@@ -1,0 +1,11 @@
+# Hard safety, capability, license, constitution, privacy & CI workflow locks (M6 / C8 / C12)
+/orca-plugin.json @daodaolee
+/ASSETS-LICENSE.md @daodaolee
+/SECURITY.md @daodaolee
+/piton/constitution.md @daodaolee
+/piton/constitution/constitution.md @daodaolee
+/piton/scripts/ @daodaolee
+/governance/autonomy-policy.md @daodaolee
+/scripts/check-privacy.mjs @daodaolee
+/.github/workflows/ @daodaolee
+/.github/CODEOWNERS @daodaolee

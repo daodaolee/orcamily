@@ -1,0 +1,41 @@
+{
+  "tags": [
+    {
+      "id": "Engineering · 工程研发",
+      "label": "Engineering · 工程研发",
+      "dayColor": "#235B4B",
+      "nightColor": "#79C496",
+      "shortDesc": "Architecture, coding, automated tests, and build pipelines"
+    },
+    {
+      "id": "Content · 内容创作",
+      "label": "Content · 内容创作",
+      "dayColor": "#A84D2A",
+      "nightColor": "#E59866",
+      "shortDesc": "Technical writing, docs, newsletters, and brand copy"
+    },
+    {
+      "id": "Media · 音画工坊",
+      "label": "Media · 音画工坊",
+      "dayColor": "#2E5678",
+      "nightColor": "#8FA9C4",
+      "shortDesc": "Audio/video transcription, editing pipelines, and visual assets"
+    },
+    {
+      "id": "Ops & Infra · 运维基建",
+      "label": "Ops & Infra · 运维基建",
+      "dayColor": "#3B626E",
+      "nightColor": "#7BC2C9",
+      "shortDesc": "Deployments, servers, security guardrails, and scheduled checks"
+    },
+    {
+      "id": "General & Hub · 综合协同",
+      "label": "General & Hub · 综合协同",
+      "dayColor": "#5E5473",
+      "nightColor": "#B8A9D9",
+      "shortDesc": "Triage, research notes, cross-bot handoffs, and daily coordination"
+    }
+  ],
+  "boundaryCards": [],
+  "bots": []
+}
