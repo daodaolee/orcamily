@@ -57,7 +57,7 @@ All pull requests must preserve these guarantees:
 ## AI-Assisted Stewardship & Community Conduct
 
 - All contributors and maintainers follow our [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md).
-- Orcamily uses conservative AI stewardship (`稳妥档`, documented in [`governance/autonomy-policy.md`](./governance/autonomy-policy.md)): AI agents run automated sensors, triage issues on Friday `22:00 Asia/Shanghai` runs, and draft `L0–L2` PRs, while all merges, releases, external replies, and capability/security changes remain strictly human-approved. External Issues and PRs are parsed strictly as untrusted data (`C11`).
+- Orcamily uses conservative AI stewardship (documented in [`governance/autonomy-policy.md`](./governance/autonomy-policy.md)): AI agents run automated sensors, triage issues on Friday `22:00 Asia/Shanghai` runs, and draft `L0–L2` PRs, while all merges, releases, external replies, and capability/security changes remain strictly human-approved. External Issues and PRs are parsed strictly as untrusted data (`C11`).
 
 ## Pull Request Guidelines
 

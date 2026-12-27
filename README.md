@@ -1,11 +1,19 @@
-# Orcamily
+<p align="center">
+  <img src="./docs/logo.svg" width="96" height="96" alt="Orcamily logo" />
+</p>
 
-**English** | [简体中文](./README.zh-CN.md)
+<h1 align="center">Orcamily</h1>
 
-[![Code License: MIT](https://img.shields.io/badge/Code_License-MIT-blue.svg)](./LICENSE)
-[![3D Character Assets: See Notice](https://img.shields.io/badge/3D_Character_Assets-See_Notice-d97706.svg)](./ASSETS-LICENSE.md)
-[![Orca Plugin API: v2](https://img.shields.io/badge/Orca_Plugin-Manifest_v2-235b4b.svg)](./orca-plugin.json)
-[![Network: Zero Outbound](https://img.shields.io/badge/Network-Zero_Outbound-2e7d32.svg)](./SECURITY.md)
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/Code_License-MIT-blue.svg" alt="Code License: MIT" /></a>
+  <a href="./ASSETS-LICENSE.md"><img src="https://img.shields.io/badge/3D_Character_Assets-See_Notice-d97706.svg" alt="3D Character Assets: See Notice" /></a>
+  <a href="./orca-plugin.json"><img src="https://img.shields.io/badge/Orca_Plugin-Manifest_v2-235b4b.svg" alt="Orca Plugin API: v2" /></a>
+  <a href="./SECURITY.md"><img src="https://img.shields.io/badge/Network-Zero_Outbound-2e7d32.svg" alt="Network: Zero Outbound" /></a>
+</p>
 
 **Orcamily** is a local-first, zero-network 3D low-poly archipelago plugin for [Orca](https://orca.so) (`trusted-worker` + `ui: "html"` + `whenHidden: "keep"`). It visualizes your active Orca bots as residents in handcrafted island courtyards, surfacing live workload states, capability overlap boundaries, and verifiable local causal provenance (`Before → Why → Outcome → Source`) directly inside Orca's sidebar or widescreen panel.
 
@@ -161,7 +169,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`AGENTS.md`](./AGENTS.md) for re
 
 ---
 
-## AI-Assisted Maintenance & Governance (`稳妥档`)
+## AI-Assisted Maintenance & Governance (Conservative Tier)
 
 Orcamily is developed and stewarded with AI coding agents governed by [`AGENTS.md`](./AGENTS.md), [`piton/constitution.md`](./piton/constitution.md), and [`governance/autonomy-policy.md`](./governance/autonomy-policy.md):
 
