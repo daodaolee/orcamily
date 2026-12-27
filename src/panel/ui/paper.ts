@@ -84,16 +84,16 @@ export async function copyTextSafe(rawText: string, env: ClipboardEnv = {}): Pro
       : typeof navigator !== 'undefined' && navigator.clipboard?.writeText
         ? (v: string) => navigator.clipboard.writeText(v)
         : null;
-  const bridgeReq =
+  const plugin =
     typeof window !== 'undefined'
-      ? (window as unknown as { orca?: typeof orca }).orca?.plugin?.request
+      ? (window as unknown as { orca?: typeof orca }).orca?.plugin
       : undefined;
   const hostCopy =
     env.hostCopyText !== undefined
       ? env.hostCopyText
-      : bridgeReq
+      : plugin?.request
         ? async (v: string) => {
-            const res = await bridgeReq('island.copy', { text: v });
+            const res = await plugin.request?.('island.copy', { text: v });
             return Boolean(res && typeof res === 'object' && res.ok);
           }
         : null;

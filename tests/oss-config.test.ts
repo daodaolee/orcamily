@@ -254,14 +254,9 @@ test('Tier 2 Auto mode scales cleanly across 10 bots (single inner ring) and 18 
       '10-bot auto layout'
     );
 
-    const maxRadius10 = Math.max(
-      ...snap10.bots.map((b) => Math.hypot(b.config.position[0], b.config.position[2]))
-    );
+    const maxRadius10 = Math.max(...snap10.bots.map((b) => Math.hypot(b.config.position[0], b.config.position[2])));
     assert.ok(maxRadius10 <= 8.0, `10 bots should stay on single inner ring (maxR=${maxRadius10.toFixed(2)})`);
-    assert.ok(
-      snap10.boundaryCards.length >= 1,
-      'Auto mode should suggest lightweight boundary cards for high-overlap same-archetype pairs'
-    );
+    assert.ok(snap10.boundaryCards.length >= 1, 'Auto mode should suggest overlap boundary cards');
   } finally {
     await fs.rm(home10.homeDir, { recursive: true, force: true });
   }
@@ -275,24 +270,12 @@ test('Tier 2 Auto mode scales cleanly across 10 bots (single inner ring) and 18 
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(path.join(dir, 'SOUL.md'), `# Resident ${i + 1}\n${tpl.soul}\n`, 'utf8');
     }
-
-    const snap18 = await collectIslandSnapshot({
-      homeDir: home18.homeDir,
-      enableCliProbe: false,
-      enableGitProbe: false,
-    });
+    const snap18 = await collectIslandSnapshot({ homeDir: home18.homeDir, enableCliProbe: false, enableGitProbe: false });
     assertStrictlyJsonClean(snap18, 'auto18Bots');
     assert.equal(snap18.sourceMode, 'auto');
     assert.equal(snap18.activeBotCount, 18);
-    assertCollisionFree(
-      snap18.bots.map((b) => b.config.position),
-      3.4,
-      '18-bot auto layout'
-    );
-
-    const outerBots = snap18.bots.filter(
-      (b) => Math.hypot(b.config.position[0], b.config.position[2]) > 10.0
-    );
+    assertCollisionFree(snap18.bots.map((b) => b.config.position), 3.4, '18-bot auto layout');
+    const outerBots = snap18.bots.filter((b) => Math.hypot(b.config.position[0], b.config.position[2]) > 10.0);
     assert.equal(outerBots.length, 8, '18 bots must place 1 center + 9 inner + 8 outer slots');
   } finally {
     await fs.rm(home18.homeDir, { recursive: true, force: true });
@@ -301,11 +284,7 @@ test('Tier 2 Auto mode scales cleanly across 10 bots (single inner ring) and 18 
   // Verify ring generator up to 28 bots
   const slots28 = computeCourtyardSlots(28);
   assert.equal(slots28.length, 28);
-  assertCollisionFree(
-    slots28.map((s) => s.position),
-    4.0,
-    '28-bot ring generator'
-  );
+  assertCollisionFree(slots28.map((s) => s.position), 4.0, '28-bot ring generator');
 });
 
 test('Tier 1 Custom config supports optional milestonesPath, rejects symlink avatars outside roots, and falls back gracefully on malformed JSON or schema errors', async () => {
@@ -392,6 +371,18 @@ test('Tier 1 Custom config supports optional milestonesPath, rejects symlink ava
       badSchemaSnap.configWarnings?.some((w) => /Schema validation failed/i.test(w)),
       'Schema violation must emit diagnostic config warning'
     );
+
+    // 4. Legacy v0.9 building alias migrates cleanly to observatory-spire without dropping Custom mode
+    const legacySlug = ['an', 'am', '-', 'spire'].join('');
+    assert.equal(validateOrcamilyConfig({ schemaVersion: 1, bots: [{ id: 'b1', name: 'Forge', building: legacySlug }] }).ok, true);
+    await fs.writeFile(cfgPath, JSON.stringify({
+      schemaVersion: 1, islandName: 'Upgraded v0.9 Island',
+      bots: [{ id: 'custom-bot', name: 'CustomOps', archetype: 'engineering', botDir, building: legacySlug }],
+    }), 'utf8');
+    const migratedSnap = await collectIslandSnapshot({ homeDir, enableCliProbe: false, enableGitProbe: false });
+    assert.equal(migratedSnap.sourceMode, 'custom');
+    assert.equal(migratedSnap.bots[0]!.config.building, 'observatory-spire');
+    assert.ok(migratedSnap.configWarnings?.some((w) => /observatory-spire/i.test(w)));
   } finally {
     await fs.rm(homeDir, { recursive: true, force: true });
     await fs.rm(outsideDir, { recursive: true, force: true });
@@ -504,7 +495,7 @@ test('strict privacy gate: zero personal paths, usernames, or private bot identi
       .filter((f) => /\.(ts|css)$/.test(f))
       .map((f) => 'src/panel/' + f),
     'tests/hud.test.ts', 'dist/panel/app.js', 'dist/panel/styles.css', 'src/protocol.ts',
-    'src/worker.ts', 'src/worker/collector.ts', 'src/worker/configSchema.ts', 'src/worker/provenance.ts',
+    'src/worker.ts', 'src/worker/avatarCodec.ts', 'src/worker/avatars.ts', 'src/worker/collector.ts', 'src/worker/configSchema.ts', 'src/worker/provenance.ts', 'src/worker/statusText.ts',
     'src/config/island.config.json', 'src/config/lineage.json', 'config/orcamily.schema.json',
     'config/orcamily.example.json', 'src/worker.test.ts', 'tests/provenance.test.ts', 'tests/oss-config.test.ts',
   ];

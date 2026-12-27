@@ -340,7 +340,7 @@ export function redactSecrets(input: string): string {
 declare module 'orca' {
   interface PluginRequests {
     'island.snapshot': {
-      input: { forceRefresh?: boolean; mode?: 'live' | 'demo' };
+      input: { forceRefresh?: boolean; mode?: 'live' | 'demo'; lang?: 'zh' | 'en' };
       output: IslandSnapshot;
     };
     'island.copy': {

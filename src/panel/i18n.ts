@@ -4,24 +4,47 @@ export type UiLang = 'zh' | 'en';
 
 const STORAGE_KEY = 'orcamily.uiLang';
 
-export function detectInitialLang(): UiLang {
-  if (typeof window !== 'undefined') {
+export interface LangDetectEnv {
+  search?: string;
+  savedLang?: string | null;
+  orcaLocale?: string | null;
+  navLang?: string | null;
+}
+
+export function detectInitialLang(env?: LangDetectEnv): UiLang {
+  const search = env?.search ?? (typeof window !== 'undefined' ? window.location?.search : '');
+  if (search) {
     try {
-      const params = new URLSearchParams(window.location.search);
-      const q = params.get('lang')?.toLowerCase();
+      const q = new URLSearchParams(search).get('lang')?.toLowerCase();
       if (q === 'en' || q === 'zh') return q;
     } catch {
       // ignore
     }
-    try {
-      const saved = window.localStorage?.getItem(STORAGE_KEY);
-      if (saved === 'en' || saved === 'zh') return saved;
-    } catch {
-      // ignore sandboxed storage
-    }
   }
-  if (typeof navigator !== 'undefined' && navigator.language) {
-    return /^zh\b/i.test(navigator.language) ? 'zh' : 'en';
+  const saved =
+    env?.savedLang !== undefined
+      ? env.savedLang
+      : typeof window !== 'undefined'
+        ? (() => { try { return window.localStorage?.getItem(STORAGE_KEY); } catch { return null; } })()
+        : null;
+  if (saved === 'en' || saved === 'zh') return saved;
+
+  const orcaLocale =
+    env?.orcaLocale !== undefined
+      ? env.orcaLocale
+      : typeof window !== 'undefined'
+        ? (window as unknown as { orca?: { locale?: string } }).orca?.locale
+        : null;
+  if (typeof orcaLocale === 'string' && orcaLocale.trim()) {
+    return /^zh\b/i.test(orcaLocale.trim()) ? 'zh' : 'en';
+  }
+
+  const navLang =
+    env?.navLang !== undefined
+      ? env.navLang
+      : typeof navigator !== 'undefined' ? navigator.language : null;
+  if (typeof navLang === 'string' && navLang.trim()) {
+    return /^zh\b/i.test(navLang.trim()) ? 'zh' : 'en';
   }
   return 'en';
 }
@@ -271,54 +294,7 @@ export function strings(lang: UiLang) {
 }
 export type Strings = ReturnType<typeof strings>;
 
-const demoNames = new Map([
-  ['demo-general', ['总控向导', 'Atlas']],
-  ['demo-engineering', ['工程工坊', 'Forge']],
-  ['demo-content', ['内容书亭', 'Quill']],
-  ['demo-media', ['音画影棚', 'Reel']],
-  ['demo-ops', ['运维灯塔', 'Beacon']],
-]);
-
-// Only the bundled fixture uses bilingual fields. Preserve arbitrary live text verbatim.
-export function displaySnapshot(s: import('../protocol.ts').IslandSnapshot, lang: UiLang) {
-  if (s.sourceMode !== 'demo') return s;
-  const ix = lang === 'zh' ? 0 : 1;
-  const local = (v: string) => v.split(/ · | \/ /)[1 - ix] || v;
-  return {
-    ...s,
-    tags: s.tags.map((t) => ({ ...t, label: local(t.label), shortDesc: local(t.shortDesc) })),
-    bots: s.bots.map((b) => {
-      const c = b.config;
-      const name = demoNames.get(c.id)?.[ix];
-      if (!name) return b;
-      return {
-        ...b,
-        config: {
-          ...c,
-          name,
-          districtLabel: local(c.districtLabel),
-          courtyardName: local(c.courtyardName),
-          propLabel: local(c.propLabel),
-        },
-        soulTagline: local(b.soulTagline),
-        automations: b.automations.map((a) => ({
-          ...a,
-          name: local(a.name),
-          scheduleLabel: ix && a.scheduleLabel === '每日 02:00' ? 'Daily 02:00' : a.scheduleLabel,
-        })),
-        provenance: b.provenance.map((p) => ({ ...p, title: local(p.title) })),
-      };
-    }),
-    boundaryCards: s.boundaryCards.map((c) => ({
-      ...c,
-      title: '',
-      conclusion: local(c.conclusion),
-      sharedAspect: local(c.sharedAspect),
-      splits: c.splits.map((p) => ({ ...p, focus: local(p.focus) })),
-    })),
-    bridges: s.bridges.map((b) => ({ ...b, title: local(b.title) })),
-  };
-}
+export { displaySnapshot, pickLangText } from './localize.ts';
 
 const ARCHETYPE_BADGE_PALETTE: Record<
   BotArchetype,

@@ -984,16 +984,18 @@ export function parseMemoryMarkdown(
 
       const cleanProse = stripPathsUrlsAndCodePaths(cleanBody);
       const predecessor = detectHistoricalPredecessor('', cleanProse, [botId], retiredPredecessors);
-      const primaryClause = cleanBody.split(/[；;]/)[0] || cleanBody;
+      const clauses = cleanBody.split(/[；;]/);
+      const primaryClause = clauses[0] || cleanBody;
+      const tailClause = clauses.slice(1).join('；');
+      const hasActiveTailTransfer =
+        Boolean(tailClause) && !/与\s*\d{4}-\d{2}-\d{2}/.test(tailClause) && EXECUTED_TRANSFER_RE.test(tailClause);
       const kindClause =
-        /放行|解除(?:原)?(?:暂不)?|\b(?:unblock(?:ed)?|lifted?\s+(?:the\s+)?restriction)\b/i.test(
-          primaryClause
-        )
+        PERMISSION_RELEASE_RE.test(primaryClause) && !hasActiveTailTransfer
           ? primaryClause
           : cleanBody;
       const kind: ProvenanceKind = /并入|合并|\bmerged?\b/i.test(kindClause)
         ? 'merge'
-        : /移交|接管|handoff|handed off/i.test(kindClause)
+        : EXECUTED_TRANSFER_RE.test(kindClause)
           ? 'handoff'
           : 'decision';
 
@@ -1402,10 +1404,10 @@ export async function verifyEvidenceExcerpts(
 }
 
 const PERMISSION_RELEASE_RE =
-  /放行|解除(?:原)?(?:暂不)?[^，。；\n]{0,16}(?:限制|禁令)|恢复联动|(?:如需|需[^，。；\n]{1,18}时)[^。；\n]{0,24}(?:直接(?:去)?问|可向|直接向)|\b(?:permission\s+release|policy\s+release|unblock(?:ed)?\s+(?:cross-bot|direct)|lifted?\s+(?:the\s+)?(?:collaboration\s+|sync\s+)?restriction|allow(?:ed|s)?\s+[^.;\n]{0,32}(?:ask\s+bot:|direct\s+recall|direct\s+queries)|authorized?\s+[^.;\n]{0,28}to\s+(?:ask|query|consult))\b/i;
+  /(?:权限|策略|联动|禁令|限制|直连|查询|召回|调取|访问)[^，。；\n]{0,12}放行|放行[^，。；\n]{0,18}(?:权限|策略|直连|联动|查询|访问|提问|召回|调取|直接(?:去)?问|可向|直接向)|解除(?:原)?(?:暂不)?[^，。；\n]{0,16}(?:限制|禁令)|恢复联动|(?:如需|需[^，。；\n]{1,18}时)[^。；\n]{0,24}(?:直接(?:去)?问|可向|直接向)|\b(?:permission\s+release|policy\s+release|unblock(?:ed)?\s+(?:cross-bot|direct)|lifted?\s+(?:the\s+)?(?:collaboration\s+|sync\s+)?restriction|allow(?:ed|s)?\s+[^.;\n]{0,32}(?:ask\s+bot:|direct\s+recall|direct\s+queries)|authorized?\s+[^.;\n]{0,28}to\s+(?:ask|query|consult))\b/i;
 
 const EXECUTED_TRANSFER_RE =
-  /移交|交接|并入|合并|迁入|拆出|接管|接手|承接|\b(?:handed\s+off|handoff|hand\s+off|handed\s+it\s+to|merged?\s+into|migrated?\s+to|split\s+off|transferred?\s+to|took\s+over)\b/i;
+  /移交|转交|交付|交接|派单|派活|流转|移入|并入|合并|迁入|拆出|接管|接手|承接|\b(?:handed\s+off|handoff|hand\s+off|handed\s+it\s+to|delivered\s+to|routed\s+to|dispatched\s+to|passed\s+to|merged?\s+into|migrated?\s+to|split\s+off|transferred?\s+to|took\s+over)\b/i;
 
 /**
  * Guards curated lineage entries declared with `kind: "handoff"` that actually describe

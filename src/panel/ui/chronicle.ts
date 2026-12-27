@@ -4,6 +4,7 @@ import type { Strings } from '../i18n.ts';
 import { ICONS as I } from '../icons.ts';
 import { bridgeKind, type EventKindSpec } from '../registry.ts';
 import { esc } from './paper.ts';
+import { stepRovingGridKey } from './dom.ts';
 import { art } from './relief.ts';
 import { stonePositions, type Page } from './stories.ts';
 
@@ -121,6 +122,10 @@ function wireDialogEvents(
   dialog.oncancel = (e) => {
     e.preventDefault();
     close();
+  };
+  dialog.onkeydown = (e) => {
+    const grid = (e.target as Element | null)?.closest?.<HTMLElement>('.month-grid');
+    if (grid) stepRovingGridKey(grid, e);
   };
   dialog.onclick = (e) => {
     const btn = (e.target as Element).closest('button');

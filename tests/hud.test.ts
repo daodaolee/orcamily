@@ -253,3 +253,43 @@ test('panel stylesheet enforces completely still hover and downward press reboun
   assert.match(css, /@keyframes tap-rebound\b/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
+
+test('copyTextSafe preserves window.orca.plugin receiver binding, CSS defines 8-sided focus polygons, and replacedButtonSelector covers fast-tap buttons', async () => {
+  const { copyTextSafe } = await import('../src/panel/ui/paper.ts');
+  const domMod = (await import('../src/panel/ui/dom.ts')) as Record<string, unknown>;
+
+  let boundOk = false;
+  const pluginObj = {
+    marker: 'orca-plugin-receiver',
+    async request(this: { marker?: string }, method: string, payload: { text: string }) {
+      assert.equal(this?.marker, 'orca-plugin-receiver', 'plugin.request must keep receiver binding');
+      assert.equal(method, 'island.copy');
+      assert.equal(payload.text, 'cd /tmp/safe');
+      boundOk = true;
+      return { ok: true };
+    },
+  };
+  const g = globalThis as unknown as { window?: unknown };
+  const prevWin = g.window;
+  g.window = { orca: { plugin: pluginObj } };
+  try {
+    const ok = await copyTextSafe('cd /tmp/safe', { writeClipboardText: null, preferExecCommandFirst: false });
+    assert.equal(ok, true);
+    assert.equal(boundOk, true);
+  } finally {
+    if (prevWin === undefined) delete g.window;
+    else g.window = prevWin;
+  }
+
+  const css = fs.readFileSync(new URL('../src/panel/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /--ring-pill:\s*polygon\(/);
+  assert.match(css, /--ring-key:\s*polygon\(/);
+  assert.match(css, /\.pair button:focus-visible::before\s*\{[^}]*var\(--ring-pill\)/);
+
+  const selFn = domMod.replacedButtonSelector as ((d: Record<string, string>) => string) | undefined;
+  assert.equal(typeof selFn, 'function');
+  assert.equal(selFn!({ index: '' }), '[data-index]');
+  assert.equal(selFn!({ tags: '' }), '[data-tags]');
+  assert.equal(selFn!({ boundary: 'card-1' }), '[data-boundary="card-1"]');
+  assert.equal(selFn!({ visit: '2026' }), '[data-visit="2026"]');
+});

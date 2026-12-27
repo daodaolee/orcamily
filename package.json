@@ -1,6 +1,6 @@
 {
   "name": "orcamily",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "3D Low-poly island Orca plugin for inspecting your Orca bots, capability boundaries, and causal provenance.",
