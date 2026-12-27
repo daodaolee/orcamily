@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -6,6 +7,19 @@ import test from 'node:test';
 import zlib from 'node:zlib';
 
 import { clearAvatarCache, collectIslandSnapshot, resolveBotAvatar } from '../src/worker/collector.ts';
+
+function hasCommand(cmd: string, args: string[]): boolean {
+  try {
+    execFileSync(cmd, args, { stdio: 'ignore', timeout: 2000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const HAS_SIPS = process.platform === 'darwin' && hasCommand('/usr/bin/sips', ['--version']);
+const HAS_FFMPEG = hasCommand('ffmpeg', ['-version']);
+const HAS_RESIZER = HAS_SIPS || HAS_FFMPEG;
 
 const TINY_GIF_BYTES = Buffer.from(
   'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
@@ -81,7 +95,7 @@ function readTopLeftPngAlpha(pngBytes: Buffer): number {
   }
   assert.equal(colorType, 6, 'Resized transparent PNG must preserve RGBA colorType 6');
   const raw = zlib.inflateSync(Buffer.concat(idats));
-  assert.ok(width > 0 && width <= 160);
+  assert.ok(HAS_RESIZER ? width > 0 && width <= 160 : width > 0 && width <= 512);
   const filter = raw[0]!;
   assert.ok(filter === 0 || filter === 1 || filter === 2 || filter === 3 || filter === 4);
   // Top-left pixel (x=0, y=0) has prior=0 and up=0 for every PNG filter type!
@@ -112,10 +126,13 @@ test('auto discovery loads and downscales a realistic ~560 KiB 512x512 Orca avat
     const snap = await collectIslandSnapshot({ homeDir, enableCliProbe: false, enableGitProbe: false });
     const bot = snap.bots[0]!;
     assert.ok(bot.config.avatarDataUri, '560 KiB Orca avatar.png must not be silently dropped');
-    assert.ok(bot.config.avatarDataUri.length < 110 * 1024, 'Base64 data URI must be < 110 KiB');
-
     const { mime, bytes } = decodeDataUriBytes(bot.config.avatarDataUri);
-    assert.ok(bytes.length < 80 * 1024, `Binary avatar payload must be < 80 KiB, got ${bytes.length} B`);
+    if (HAS_RESIZER) {
+      assert.ok(bot.config.avatarDataUri.length < 110 * 1024, 'Base64 data URI must be < 110 KiB');
+      assert.ok(bytes.length < 80 * 1024, `Binary avatar payload must be < 80 KiB, got ${bytes.length} B`);
+    } else {
+      assert.equal(bytes.length, realisticPng.length, 'Without resizer, <=1 MiB PNG must inline raw');
+    }
     if (mime === 'image/jpeg') {
       assert.equal(bytes[0], 0xff);
       assert.equal(bytes[1], 0xd8);
@@ -245,7 +262,12 @@ test('no-resizer fallback inlines raw image <= 1 MiB and safely drops raw image 
     assert.equal(decodeDataUriBytes(rawFallback.avatarDataUri!).bytes.length, mediumPng.length);
 
     const ffResized = await resolveBotAvatar(botDir, null, roots, 'FfBot', 'media', homeDir, { resizer: 'ffmpeg' });
-    assert.ok(ffResized.avatarDataUri && decodeDataUriBytes(ffResized.avatarDataUri).bytes.length < 80 * 1024);
+    assert.ok(ffResized.avatarDataUri);
+    if (HAS_FFMPEG) {
+      assert.ok(decodeDataUriBytes(ffResized.avatarDataUri).bytes.length < 80 * 1024);
+    } else {
+      assert.equal(decodeDataUriBytes(ffResized.avatarDataUri).bytes.length, mediumPng.length);
+    }
 
     const over1MiBPng = makeSyntheticRgbaPng(900, 900, false, 77);
     assert.ok(over1MiBPng.length > 1_048_576 && over1MiBPng.length < 4 * 1024 * 1024);
