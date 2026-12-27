@@ -8,8 +8,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+---
+
+## [1.0.0] - 2026-12-28
+
+First public release of Orcamily (`orca plugin install daodaolee/orcamily`), built on the clean single-commit public repository with full self-evolving Vibecoding governance.
+
 ### Added
-- **Self-Evolving Engineering Governance (`Phase 1–1.5`)**: Added bilingual `AGENTS.md`, `piton/` engineering constitution (`v0.6.0-orcamily.1`, `M1–M6` + `C1–C13`) and `L0–L3` risk-tiering guide, `openspec/` canonical Glossary + 3-layer DDD map + `000-baseline-v09` traceability matrix, `governance/` (`skills-manifest.json`, `EVOLUTION.md` `EVO-001..007`, `exceptions.json`, and conservative-tier `autonomy-policy.md`), and neutral Demo Island screenshots under `docs/screenshots/`.
+- **Direct Orca Plugin Install**: Committed `dist/` bundle (zero `node_modules` symlinks, every file `< 1 MiB`) enables one-command install via `orca plugin install daodaolee/orcamily` pinned to tag `v1.0.0`.
+- **Self-Evolving Engineering Governance (`Phase 1–1.6`)**: Added bilingual `AGENTS.md`, full official `piton` v0.2.0 (`zh`, `nodejs/three-js/motion/web-basics`, vendored `piton/scripts/check_*.py`), 4 path-scoped `.agents/rules/*.md` files, `openspec/` canonical Glossary + 3-layer DDD map + `000-baseline-v09` traceability matrix, `governance/` (`skills-manifest.json` registering all 13 local skills incl. retained `game-loop`, `EVOLUTION.md`, `exceptions.json`, conservative-tier `autonomy-policy.md`), Low-poly lighthouse `docs/logo.svg`, and 4 neutral Demo Island screenshots under `docs/screenshots/`.
 - **Zero-Dependency Verification Sensors**: Added `scripts/check-host-types.mjs` (`lib: ["ES2022", "DOM"]` `TS2488` gate), `scripts/check-privacy.mjs` (`PRIVACY_HITS=0`, `AKIA*`/JWT/slug checks, and zero-network `src/` + `dist/` URL verification), `scripts/check-readability.mjs` (`C6` `--all` repository & `M5` baseline sensor), and `scripts/audit-harness.mjs` (skill review cadence, `M5` baseline/expiry, version parity, doc-path drift, and capability lock check).
 - **GitHub Community & Release Guardrails**: Added `.github/CODEOWNERS`, `CODE_OF_CONDUCT.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/{config,harness_feedback}.yml`, upgraded `bug_report.yml` & `feature_request.yml`, `.github/dependabot.yml`, `.github/labels.json`, upgraded `.github/workflows/ci.yml` (`dist/` freshness & `--all` readability), and tag-verified draft-only `.github/workflows/release.yml`.
 

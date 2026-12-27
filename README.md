@@ -38,6 +38,19 @@ node scripts/preview.mjs
 
 ## 60-Second Orca Install
 
+### Quick Install from GitHub (Recommended)
+
+Orca installs plugins directly from GitHub release tags (using the prebuilt `dist/` bundle committed in the repo — no zip archive or `node_modules` needed). Preview the 4 minimal capabilities and approval fingerprint first, then approve once:
+
+```sh
+orca plugin install daodaolee/orcamily --json
+# Inspect capabilities & fingerprint, then re-run:
+orca plugin install daodaolee/orcamily --approve <fingerprint> --json
+orca plugin open local.orcamily --panel island --json
+```
+
+### Or Clone and Build Locally (Contributors)
+
 ### 1. Clone and Build
 
 ```sh
@@ -186,7 +199,7 @@ Orcamily is developed and stewarded with AI coding agents governed by [`AGENTS.m
 - [`ASSETS-LICENSE.md`](./ASSETS-LICENSE.md) — Dual-license provenance matrix, Tencent Hunyuan Community License caveats, and MIT GLB replacement guide
 - [`SECURITY.md`](./SECURITY.md) — Read-only architecture, secret redaction guarantees, and vulnerability disclosure
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) & [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — Development setup, invariants, contribution workflow, and community standards
-- [`CHANGELOG.md`](./CHANGELOG.md) — Release history from `v0.1.0` through `v0.9.1`
+- [`CHANGELOG.md`](./CHANGELOG.md) — Release history from `v0.1.0` through `v1.0.0`
 
 ---
 

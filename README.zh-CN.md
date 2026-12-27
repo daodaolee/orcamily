@@ -38,6 +38,19 @@ node scripts/preview.mjs
 
 ## 60 秒安装到 Orca
 
+### 一键从 GitHub 安装（推荐）
+
+Orca 直接基于 GitHub 发行版 Tag 与仓内已构建好的 `dist/` 安装插件（无需手动下载 zip 或安装 `node_modules`）。先预览 4 项最小权限和授权指纹，确认后一键批准：
+
+```sh
+orca plugin install daodaolee/orcamily --json
+# 核对权限与指纹后，带 --approve 重新执行：
+orca plugin install daodaolee/orcamily --approve <fingerprint> --json
+orca plugin open local.orcamily --panel island --json
+```
+
+### 或本地克隆构建（贡献者开发）
+
 ### 1. 克隆并构建
 
 ```sh
@@ -185,7 +198,7 @@ Orcamily 采用人机协同维护模式，AI 编码 Agent 严格受 [`AGENTS.md`
 - [`ASSETS-LICENSE.md`](./ASSETS-LICENSE.md) — 双协议资产溯源矩阵、Tencent Hunyuan Community License 限制说明及 MIT 角色模型替换指南
 - [`SECURITY.md`](./SECURITY.md) — 本地只读架构、密钥脱敏保障与安全漏洞披露
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) 与 [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — 本地开发、硬性约束、贡献流程与社区行为准则
-- [`CHANGELOG.md`](./CHANGELOG.md) — `v0.1.0` 至 `v0.9.1` 版本演进记录
+- [`CHANGELOG.md`](./CHANGELOG.md) — `v0.1.0` 至 `v1.0.0` 版本演进记录
 
 ---
 
