@@ -214,9 +214,9 @@
       "appliesTo": [".agents/skills/game-loop/SKILL.md"],
       "lastReviewed": "2026-12-27",
       "reviewEveryDays": 90,
-      "status": "review",
-      "notes": "unreferenced candidate — confirm keep or prune with owner (Orcamily is an observability island plugin rather than an autonomous gameplay loop).",
-      "refreshCriteria": "Confirm keep or prune with owner before v1.0 public repository export."
+      "status": "active",
+      "notes": "Retained by owner decision for future gameplay loop and interactive island feature iterations.",
+      "refreshCriteria": "Re-audit when adding mini-games or interactive play loops to the island."
     },
     {
       "id": "local-skill-threejs-materials-lighting",
