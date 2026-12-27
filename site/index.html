@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day" data-tool="explore">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Orcamily — Offline open-source 3D low-poly archipelago plugin for Orca." />
+  <title>Orcamily</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor-three.js",
+        "three/examples/jsm/controls/OrbitControls.js": "./vendor-three.js",
+        "three/examples/jsm/loaders/GLTFLoader.js": "./vendor-three.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="stage-shell" class="stage-shell">
+    <!-- 0ms First-Paint Painted Sea + Silhouette Poster (also acts as WebGL fallback) -->
+    <div id="poster-backdrop" class="poster-backdrop" aria-hidden="true">
+      <img id="poster-img" class="poster-img" src="./assets/demo-day-overview.png" alt="" />
+    </div>
+
+    <!-- Full-Viewport Interactive 3D Archipelago Canvas -->
+    <div id="canvas-stage" class="canvas-stage" aria-label="Orcamily 3D interactive island"></div>
+
+    <!-- Centered Brass Spyglass Ring + Clipped Blueprint Stamps (Lens Mode) -->
+    <div id="lens-overlay" class="lens-overlay" hidden>
+      <div id="lens-stamps" class="lens-stamps" aria-hidden="true"></div>
+      <div id="lens-ring" class="lens-ring" aria-hidden="true">
+        <svg class="lens-bezel-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="120" cy="120" r="114" stroke="url(#brassGrad)" stroke-width="8" />
+          <circle cx="120" cy="120" r="108" stroke="#fff4cf" stroke-opacity="0.6" stroke-width="1.2" />
+          <circle cx="120" cy="120" r="118.5" stroke="#4f3518" stroke-opacity="0.72" stroke-width="1.5" />
+          <g stroke="#ffe7a8" stroke-opacity="0.65" stroke-width="1.4" stroke-linecap="round">
+            <line x1="120" y1="8" x2="120" y2="17" />
+            <line x1="120" y1="223" x2="120" y2="232" />
+            <line x1="8" y1="120" x2="17" y2="120" />
+            <line x1="223" y1="120" x2="232" y2="120" />
+            <line x1="41" y1="41" x2="47" y2="47" />
+            <line x1="199" y1="41" x2="193" y2="47" />
+            <line x1="41" y1="199" x2="47" y2="193" />
+            <line x1="199" y1="199" x2="193" y2="193" />
+          </g>
+          <path d="M 48 64 A 92 92 0 0 1 114 29" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round" />
+          <defs>
+            <linearGradient id="brassGrad" x1="20" y1="20" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f6da93" />
+              <stop offset="48%" stop-color="#c39246" />
+              <stop offset="100%" stop-color="#7c5422" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div id="lens-caption" class="lens-caption"></div>
+    </div>
+
+    <!-- Floating Courtyard Role Tag (Explore Mode) -->
+    <div id="courtyard-card" class="courtyard-card" hidden role="status" aria-live="polite">
+      <span id="courtyard-dot" class="courtyard-dot"></span>
+      <strong id="courtyard-name" class="courtyard-name"></strong>
+      <span id="courtyard-role" class="courtyard-role"></span>
+    </div>
+
+    <!-- Floating Pet Emote Layer (Hearts / Sparks / Music Notes) -->
+    <div id="emote-layer" class="emote-layer" aria-hidden="true"></div>
+
+    <!-- 2D Origami Confetti Canvas Overlay -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- HUD Chrome -->
+    <div class="hud-chrome">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="brand-cluster">
+          <div class="brand-plate">
+            <img class="brand-logo" src="./assets/logo.svg" width="32" height="32" alt="Orcamily" />
+            <span class="brand-name">Orcamily</span>
+            <span class="offline-dot mobile-offline-dot" aria-hidden="true"></span>
+          </div>
+          <div class="brand-meta-plate">
+            <span id="brand-plugin-tag" class="brand-plugin-tag"></span>
+            <span class="offline-chip">
+              <span class="offline-dot" aria-hidden="true"></span>
+              <span id="brand-offline-text"></span>
+            </span>
+          </div>
+        </div>
+
+        <nav class="top-actions" aria-label="Island controls">
+          <button id="btn-lang" class="wood-icon-btn" type="button" aria-label="Switch language">
+            <span id="btn-lang-label" class="lang-glyph">EN</span>
+          </button>
+
+          <button id="btn-theme" class="wood-icon-btn" type="button" aria-label="Toggle day and night">
+            <svg id="icon-sun" class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+            </svg>
+            <svg id="icon-moon" class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6Z" />
+            </svg>
+          </button>
+
+          <button id="btn-sound" class="wood-icon-btn sound-invite" type="button" aria-pressed="false" aria-label="Enable island sound">
+            <svg id="icon-sound-off" class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5.5 6.5 9.5H3.5v5h3L11 18.5v-13Z" />
+              <path d="m16 9.5 5 5M21 9.5l-5 5" />
+            </svg>
+            <svg id="icon-sound-on" class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M11 5.5 6.5 9.5H3.5v5h3L11 18.5v-13Z" />
+              <path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8M18.6 5.8a8.8 8.8 0 0 1 0 12.4" />
+            </svg>
+          </button>
+
+          <button id="btn-pass-modal" class="wood-icon-btn" type="button" aria-haspopup="dialog" aria-controls="boarding-modal" aria-label="Boarding Pass">
+            <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2.4a2.1 2.1 0 0 0 0 4.2v2.4a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2.4a2.1 2.1 0 0 0 0-4.2V7.5Z" />
+              <path d="M13.5 6v12" stroke-dasharray="2.4 2.4" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Fallback Banner (only visible if WebGL is unavailable) -->
+      <div id="fallback-note" class="fallback-note" hidden></div>
+
+      <!-- Bottom Floating Wooden Toybox Deck -->
+      <footer class="bottom-deck-wrap">
+        <!-- Pass Mode Quiet Helper Strip (only visible when Paper Plane tool is active) -->
+        <div id="pass-strip" class="pass-strip" hidden>
+          <span id="pass-hint-text" class="pass-hint-text"></span>
+          <button id="btn-launch-now" class="wood-mini-btn" type="button">
+            <svg class="ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 3 10 14" />
+              <path d="M21 3 14.5 21l-4-7.5L3 9.5 21 3Z" />
+            </svg>
+            <span id="btn-launch-label"></span>
+          </button>
+        </div>
+
+        <div class="bottom-deck">
+          <!-- 3 Mutually-Exclusive Tool Pills -->
+          <div class="tool-group" role="tablist" aria-label="Island interaction tools">
+            <button id="tool-explore" class="tool-btn" type="button" role="tab" aria-selected="true" data-tool="explore">
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <polygon points="15.2 8.8 13.4 13.4 8.8 15.2 10.6 10.6 15.2 8.8" fill="currentColor" stroke="none" />
+              </svg>
+              <span id="label-explore"></span>
+            </button>
+
+            <button id="tool-pass" class="tool-btn" type="button" role="tab" aria-selected="false" data-tool="pass">
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 3 10.2 13.8" />
+                <path d="M21 3 14.6 21l-4.1-7.4L3 9.5 21 3Z" />
+              </svg>
+              <span id="label-pass"></span>
+            </button>
+
+            <button id="tool-lens" class="tool-btn" type="button" role="tab" aria-selected="false" data-tool="lens">
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <circle cx="10.8" cy="10.8" r="2.8" stroke-dasharray="2 2" />
+                <path d="m16 16 4.5 4.5" />
+              </svg>
+              <span id="label-lens"></span>
+            </button>
+          </div>
+
+          <!-- 1-Click Copy Install Plaque + GitHub Link -->
+          <div class="install-cluster">
+            <div class="install-plaque">
+              <code id="install-cmd" class="install-cmd">orca plugin install daodaolee/orcamily</code>
+              <button id="btn-copy" class="copy-btn" type="button" aria-label="Copy install command">
+                <svg id="icon-copy" class="ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" />
+                  <path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 3h9a1.5 1.5 0 0 1 1.5 1.5v1" />
+                </svg>
+                <svg id="icon-check" class="ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
+                <span id="copy-toast" class="copy-toast" hidden></span>
+              </button>
+            </div>
+
+            <a id="link-github" class="github-link" href="https://github.com/daodaolee/orcamily" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <svg class="github-mark-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.2A9.8 9.8 0 0 0 8.9 21.3c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.4 4.6-4.6 4.9.4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2Z" />
+              </svg>
+              <span id="label-github" class="github-text">GitHub</span>
+              <svg class="ui-svg-xs github-ext-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Single Crisp Boarding Pass Postcard Modal -->
+    <div id="boarding-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="pass-modal-title">
+      <div class="postcard-dialog">
+        <div class="postcard-head">
+          <div class="postcard-title-wrap">
+            <img src="./assets/logo.svg" width="26" height="26" alt="" aria-hidden="true" />
+            <div>
+              <h2 id="pass-modal-title" class="postcard-title"></h2>
+              <p id="pass-modal-sub" class="postcard-sub"></p>
+            </div>
+          </div>
+          <button id="btn-pass-close-x" class="wood-icon-btn modal-close-x" type="button" aria-label="Close">
+            <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6 18 18M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <figure class="postcard-frame">
+          <img id="pass-screenshot" class="postcard-img" src="./assets/demo-day-overview.png" alt="Orcamily inside Orca" />
+        </figure>
+
+        <div class="postcard-stamps">
+          <span class="stamp-tag">MIT</span>
+          <span class="stamp-tag">v1.0.1</span>
+          <span id="pass-offline-stamp" class="stamp-tag stamp-ok"></span>
+        </div>
+
+        <div class="postcard-actions">
+          <a id="pass-link-github" class="postcard-btn postcard-btn-primary" href="https://github.com/daodaolee/orcamily" target="_blank" rel="noopener noreferrer">
+            <span>GitHub</span>
+            <svg class="ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>
+          <a id="pass-link-guide" class="postcard-btn" href="https://github.com/daodaolee/orcamily/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer">
+            <span id="pass-guide-label"></span>
+            <svg class="ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>
+          <button id="btn-pass-close" class="postcard-btn postcard-btn-quiet" type="button"></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
