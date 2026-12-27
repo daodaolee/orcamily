@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="128" height="128" role="img" aria-label="Orcamily logo">
+  <g transform="translate(2 2)">
+    <path fill="#367669" d="M0 23L9 17L24 18L32 24L19 31L7 29Z"/>
+    <path fill="#79b89d" d="M0 23L9 17L25 18L32 24L14 26Z"/>
+    <path fill="#32504c" d="M9 23L12 9L20 9L23 23L16 25Z"/>
+    <path fill="#fff5d4" d="M10 23L13 9H16V24Z"/>
+    <path fill="#cb5335" d="M11 17L12 13H21L22 16Z"/>
+    <path fill="#efa946" d="M11 8H21V12L16 14L11 12Z"/>
+    <path fill="#ffe59e" d="M11 8H16V14L11 12Z"/>
+    <path fill="#367669" d="M8 9L16 1L24 9L16 10Z"/>
+    <path fill="#79b89d" d="M8 9L16 1V10Z"/>
+  </g>
+</svg>

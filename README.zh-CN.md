@@ -1,11 +1,19 @@
-# Orcamily
+<p align="center">
+  <img src="./docs/logo.svg" width="96" height="96" alt="Orcamily Logo" />
+</p>
 
-[English](./README.md) | **简体中文**
+<h1 align="center">Orcamily</h1>
 
-[![代码协议: MIT](https://img.shields.io/badge/Code_License-MIT-blue.svg)](./LICENSE)
-[![3D 角色资产: 见声明](https://img.shields.io/badge/3D_Character_Assets-See_Notice-d97706.svg)](./ASSETS-LICENSE.md)
-[![Orca 插件: Manifest v2](https://img.shields.io/badge/Orca_Plugin-Manifest_v2-235b4b.svg)](./orca-plugin.json)
-[![网络策略: 零外网请求](https://img.shields.io/badge/Network-Zero_Outbound-2e7d32.svg)](./SECURITY.md)
+<p align="center">
+  <a href="./README.md">English</a> | <strong>简体中文</strong>
+</p>
+
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/Code_License-MIT-blue.svg" alt="代码协议: MIT" /></a>
+  <a href="./ASSETS-LICENSE.md"><img src="https://img.shields.io/badge/3D_Character_Assets-See_Notice-d97706.svg" alt="3D 角色资产: 见声明" /></a>
+  <a href="./orca-plugin.json"><img src="https://img.shields.io/badge/Orca_Plugin-Manifest_v2-235b4b.svg" alt="Orca 插件: Manifest v2" /></a>
+  <a href="./SECURITY.md"><img src="https://img.shields.io/badge/Network-Zero_Outbound-2e7d32.svg" alt="网络策略: 零外网请求" /></a>
+</p>
 
 **Orcamily** 是一款本地优先、零外网依赖的 [Orca](https://orca.so) 3D Low-poly 微缩小岛插件（`trusted-worker` + `ui: "html"` + `whenHidden: "keep"`）。它将你本机活跃的 Orca Bot 映射为驻扎在手作院落中的小岛居民，在 Orca 侧边栏或宽屏面板中直观呈现实时任务状态、能力重叠边界，以及可核验的本地因果溯源链（`之前 → 缘由 → 结果 → 出处`）。
 
