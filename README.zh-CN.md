@@ -46,7 +46,7 @@ Orca 直接基于 GitHub 发行版 Tag 与仓内已构建好的 `dist/` 安装�
 orca plugin install daodaolee/orcamily --json
 # 核对权限与指纹后，带 --approve 重新执行：
 orca plugin install daodaolee/orcamily --approve <fingerprint> --json
-orca plugin open local.orcamily --panel island --json
+orca plugin open daodaolee.orcamily --panel island --json
 ```
 
 ### 或本地克隆构建（贡献者开发）
