@@ -5,7 +5,7 @@
 <h1 align="center">Orcamily</h1>
 
 <p align="center">
-  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a> | <a href="https://daodaolee.cn/orcamily/">Live 3D Demo</a>
 </p>
 
 <p align="center">
@@ -20,6 +20,8 @@
 ---
 
 ## Visual Preview
+
+Try the interactive 3D demo: [https://daodaolee.cn/orcamily/](https://daodaolee.cn/orcamily/)
 
 | Day Overview (`Overview`) | Night Mode (`Charred Wood & Brass`) |
 | --- | --- |
@@ -53,7 +55,7 @@ Upgrade later on demand with `orca plugin update daodaolee.orcamily --json` (Orc
 
 ### Or Clone and Build Locally (Contributors)
 
-### 1. Clone and Build
+#### 1. Clone and Build
 
 ```sh
 git clone https://github.com/daodaolee/orcamily.git orcamily
@@ -61,7 +63,7 @@ cd orcamily
 npm run build
 ```
 
-### 2. Inspect Permissions (Read-Only Load Preview)
+#### 2. Inspect Permissions (Read-Only Load Preview)
 
 Run `orca plugin dev load` **without** `--approve` first to inspect the exact capability summary and approval fingerprint printed by Orca:
 
@@ -78,7 +80,7 @@ Verify that `orca-plugin.json` requests only these **4 least-privilege capabilit
 | `agent:read` | Read live agent/worker execution status from the Orca host |
 | `automation:read` | Read scheduled automation metadata from the Orca host |
 
-### 3. Approve and Open the Island
+#### 3. Approve and Open the Island
 
 Copy the `<fingerprint>` from the previous command output, approve once, and open the panel:
 
@@ -93,10 +95,10 @@ You can also open the panel anytime from the Orca Command Palette via **`Orcamil
 
 ## Agent-Native Setup (Recommended)
 
-Instead of hand-editing configuration JSON, give this prompt directly to **your own Orca Agent**. It follows the strictly read-only 4-step SOP in [`GUIDE.md`](./GUIDE.md) ([中文指南](./GUIDE.zh-CN.md)):
+Installing via `orca plugin install daodaolee/orcamily` works **zero-config right out of the box** — Orcamily automatically discovers your local Orca bots and their real avatars. When you want custom districts, labels, or explicit capability boundaries without hand-editing JSON, give this prompt directly to **your own Orca Agent** (no local clone required; follows the strictly read-only 4-step SOP in [`GUIDE.md`](./GUIDE.md) / [中文指南](./GUIDE.zh-CN.md)):
 
 ```text
-Read GUIDE.md in /path/to/orcamily and follow its 4-step read-only onboarding SOP to configure Orcamily for my local Orca bots:
+Read https://raw.githubusercontent.com/daodaolee/orcamily/main/GUIDE.md and follow its 4-step read-only onboarding SOP to configure Orcamily for my local Orca bots:
 1. Inspect my bots, repos, and ~/.orca/bots/*/SOUL.md + MEMORY.md strictly read-only.
 2. Classify each bot into the 5 archetypes (engineering | content | media | ops | general) and flag suspected capability overlaps.
 3. Show me the draft table and optional 3-line SOUL.md suggestions without modifying SOUL.md or MEMORY.md.
@@ -173,6 +175,8 @@ node scripts/audit-harness.mjs
 node scripts/check-readability.mjs --all
 ```
 
+Record and diff-gate checks run via the externalized [`daodaolee/piton`](https://github.com/daodaolee/piton) `v0.6.0` engine (SHA-pinned in `.github/workflows/ci.yml`); locally, run `uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton check . --base origin/main` (or `python3 -B ~/.agents/skills/piton/scripts/piton.py check . --base origin/main`).
+
 Optional host-side verification when Orca CLI is installed locally:
 
 ```sh
@@ -190,7 +194,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`AGENTS.md`](./AGENTS.md) for re
 
 Orcamily is developed and stewarded with AI coding agents governed by [`AGENTS.md`](./AGENTS.md), [`piton/constitution.md`](./piton/constitution.md), and [`governance/autonomy-policy.md`](./governance/autonomy-policy.md):
 
-- **Automated sensors & Draft PRs:** AI stewards triage issues against a transparent rubric, run deterministic type/privacy/readability/harness sensors, and prepare clean-context reviewed Draft PRs.
+- **Automated sensors & Draft PRs:** AI stewards triage issues against a transparent rubric, run deterministic type/privacy/readability/harness sensors plus the externalized `daodaolee/piton` `v0.6.0` record & diff-gate engine (SHA-pinned in `.github/workflows/ci.yml`), and prepare clean-context reviewed Draft PRs.
 - **Human-gated authority:** All PR merges, Git tags, GitHub Releases (`draft: true` by default), external issue replies, and changes to `orca-plugin.json` capabilities, `ASSETS-LICENSE.md`, or privacy/security locks require explicit human maintainer sign-off (`.github/CODEOWNERS`).
 
 ---
