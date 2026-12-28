@@ -74,3 +74,13 @@ test('activity keeps a direct route to a recent entry alongside dated file chang
   assert.match(trail, /2026-01-03/);
   assert.match(trail, /garden\/&lt;note&gt;\.md/);
 });
+
+test('latest activity comes before expandable repository and workspace details', () => {
+  const b = island().bots.find(bot => bot.provenance.length)!;
+  b.activeWorkspaces = [{ path:'/tmp/example',branch:'main',label:'Harbor' }];
+  b.repos = [{ repoPath:'/tmp/harbor',repoName:'Harbor',branch:'main',dirtyCount:2,
+    commits:[{ sha:'1234567',date:'2026-01-01',subject:'Add a pier' }] }];
+  const html = activity(b, strings('en'));
+  assert.match(html,/data-history="0"[^]*<details class="repo">[^]*Add a pier[^]*data-copy="1234567"/);
+  assert.ok(html.indexOf('data-history') < html.indexOf('/tmp/example'));
+});

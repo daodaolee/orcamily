@@ -21,7 +21,7 @@ import {
 
 export { redactSecrets };
 
-export const PARSER_VERSION = 'v2.6.0';
+export const PARSER_VERSION = 'v2.6.1';
 export const DEFAULT_MAX_READ_BYTES = 196_608; // 192 KiB cap per file
 
 export interface RawLineageHandoff {

@@ -11,7 +11,7 @@ export function taskFocus(toast: HTMLElement, announce: (value: string) => void,
     let message: Key = 'focusFailed';
     try {
       const plugin = (window as unknown as { orca?: typeof orca }).orca?.plugin;
-      const result = await plugin?.request('island.navigate', { resident, number: Number(number), target: focus });
+      const result = await plugin?.request?.('island.navigate', { resident, number: Number(number), target: focus });
       if (result === 'chat' || result === 'terminal') return;
       if (result === 'home') message = 'homeOnly';
       if (result === 'workspace') message = 'workspaceOnly';

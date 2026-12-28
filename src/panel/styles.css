@@ -917,6 +917,9 @@ button.route.sent svg { animation: cast .48s ease; }
 #pane-provenance h3 time { font-weight: 700; color: var(--accent); }
 .past span { font: 560 14px/21px var(--font-title); }
 .past > svg:first-child { color: var(--brass); }
+#pane-territory > details > summary { display: flex; text-align: left; padding-inline: 4px; }
+#pane-territory summary small { margin-left: auto; flex: none; }
+#pane-territory > details + details { border-top: 1px solid var(--border-subtle); margin: 0; padding: 0; }
 .commit { align-items: start; }
 .commit .copy { max-width: 46%; white-space: normal; }
 .address { justify-content: space-between; gap: 6px 10px; padding-inline: 2px; }

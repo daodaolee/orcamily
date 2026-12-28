@@ -119,13 +119,13 @@ export function work(b: BotSnapshot, s: IslandSnapshot, ui: Strings, chosen = ''
     const it = job.item;
     const meta = [status(job.state, ui), number(job), it && time(it.updatedAt)].filter(Boolean).join(' · ');
     const info = question(job);
-    const extra = [...new Set([it?.question, it?.description])].filter((v): v is string => !!v && v !== info);
+    const extra = [...new Set([it?.question, it?.description, job.extra])].filter((v): v is string =>
+      !!v && v !== info && v !== job.title);
     const canShow = it?.uid && Number.isSafeInteger(it.number) && it.number > 0 && s.sourceMode !== 'demo';
     return `<article class="task${urgent ? ' urgent' : ''}" data-task="${esc(job.id)}" tabindex="-1">
       <small>${urgent ? art.post : ''}${esc(meta)}</small><strong>${esc(job.title)}</strong>
       ${info ? readable(info, ui, 120) : urgent && it ? `<small>${t('unknownReason')}</small>` : ''}
       ${extra.length ? `<details><summary>${t('itemDetail')}</summary>${extra.map(v => readable(v,ui)).join('')}</details>` : ''}
-      ${job.extra && job.extra !== job.title ? `<small>${esc(job.extra)}</small>` : ''}
       ${canShow ? destinations(b, it, ui) : ''}</article>`;
   }
   const ordered = chosen ? [...waiting].sort((a,b) => Number(b.id === chosen) - Number(a.id === chosen)) : waiting;
@@ -145,17 +145,17 @@ export function activity(b: BotSnapshot, ui: Strings) {
     const commits = r.commits.map(c => `<article class="commit">
       <div><small>${esc(c.date)}</small>${readable(c.subject, ui, 66)}</div>
       ${copyButton(t('copy') + ' ' + c.sha, c.sha)}</article>`);
-    return `<section class="repo"><h3>${I.branch}${esc(r.repoName)}</h3>
-      <small>${esc(r.branch)} · ${changes(r.dirtyCount)}</small>${commits.slice(0,2).join('')}
-      ${commits.length > 2 ? `<details><summary>${more(commits.length - 2)}</summary>${commits.slice(2).join('')}</details>` : ''}</section>`;
+    return `<details class="repo"><summary>${I.branch}${esc(r.repoName)}<small>${changes(r.dirtyCount)}</small></summary>
+      <small>${esc(r.branch)}</small>${commits.slice(0,2).join('')}
+      ${commits.length > 2 ? `<details><summary>${more(commits.length - 2)}</summary>${commits.slice(2).join('')}</details>` : ''}</details>`;
   }).join('');
   const workspaces = (b.activeWorkspaces ?? []).map(ws =>
     `<details><summary>${I.island}${esc(ws.label)}</summary><code>${esc(ws.path)}</code></details>`).join('');
   const recent = b.provenance[0];
   const highlight = recent ? `<button class="past" data-history="0">${art.book}
     <span><small>${t('latest')} · ${esc(recent.date)}</small>${esc(recent.title)}</span>${I.right}</button>` : '';
-  const updates = notes ? `<h3>${art.pen}${t('notes')}</h3>${notes}` : '';
-  return workspaces + highlight + repos + updates || `<div class="rest">${art.leaf}${t('noActivity')}</div>`;
+  const updates = notes ? `<details><summary>${art.pen}${t('notes')}</summary>${notes}</details>` : '';
+  return highlight + updates + workspaces + repos || `<div class="rest">${art.leaf}${t('noActivity')}</div>`;
 }
 
 export function doorplate(b: BotSnapshot, s: IslandSnapshot, ui: Strings) {

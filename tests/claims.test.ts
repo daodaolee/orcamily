@@ -53,3 +53,34 @@ test('the outcome precedes optional context in both readers', () => {
   assert.ok(html.indexOf('result') < html.indexOf('earlier'));
   assert.match(html, /<details class="context">[^]*reason/);
 });
+
+test('an unrelated actor and an authorization for future work are not delivery evidence', () => {
+  const claims = ['已放行交付申请', '并非已经交付', '已批准移交画室', '已约定交付', '书亭已发给画室',
+    '画室已签收书亭发来的样片', '已授予画室接收权限', '画室已收到交付通知', '已取消交付后续安排',
+    'The file has never been delivered', 'Approved sending the files', 'The delivery was not signed for'];
+  for (const summary of claims) {
+    const { bridges } = buildLineageAndBridges([{ ...base, summary }], [], byId);
+    assert.equal(isTransfer(bridges[0]!),false,summary);
+  }
+});
+
+test('past transfers keep the historical source while plans and policy remain in the journal', () => {
+  const historic = { ...base, title:'素材库并入画室', fromBotId:'archive',
+    historicalPredecessor:{ id:'archive',label:'旧档案馆',anchorBotId:'画室' },
+    evidence:[{ kind:'predecessor' as const,label:'旧档案馆',copyText:'archive' }] };
+  for (const [summary,after,expected] of [
+    ['素材库迁入画室','旧库已归档',true],
+    ['计划迁入画室','旧库仍开放',false],
+    ['已放行查询','尚未交付',false],
+  ] as const) {
+    const { bridges } = buildLineageAndBridges([{ ...historic, summary,after }], [],byId);
+    assert.equal(isTransfer(bridges[0]!),expected,summary);
+  }
+});
+
+test('completed and negated actions stay local to the named party', () => {
+  for (const summary of ['已授权查询并已发给画室','画室签收了灯塔交付的样片','灯塔已交付画室但尚未发给书亭']) {
+    const { bridges } = buildLineageAndBridges([{ ...base, summary }], [],byId);
+    assert.equal(isTransfer(bridges[0]!),true,summary);
+  }
+});
