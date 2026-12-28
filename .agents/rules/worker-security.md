@@ -12,4 +12,4 @@ Purpose: Enforce confined read-only disk reads, strict JSON redaction, and trans
 - **Strict IPC boundary**: Pass every `IslandSnapshot` and RPC response through `toStrictJson` (zero `undefined`, `NaN`, `Map`, `Set`, or class instances) and `redactSecrets`.
 - **Policy vs transfer**: Filter governance/permission-release records via `isPermissionReleaseOnlyHandoff` and `isTransfer` so only verified inter-bot transfers draw 3D bridges.
 - **Safe clipboard fallback**: Pipe `island.copy` text over stdin with `shell: false`; never execute copied commands or paths.
-- **References**: [AGENTS.md](../../AGENTS.md), [SECURITY.md](../../SECURITY.md), [openspec/project.md](../../openspec/project.md), [nodejs.md](../../piton/profiles/nodejs.md).
+- **References**: [AGENTS.md](../../AGENTS.md), [SECURITY.md](../../SECURITY.md), [openspec/project.md](../../openspec/project.md), [piton/README.md](../../piton/README.md).

@@ -49,6 +49,8 @@ orca plugin install daodaolee/orcamily --approve <fingerprint> --json
 orca plugin open daodaolee.orcamily --panel island --json
 ```
 
+后续按需升级可执行 `orca plugin update daodaolee.orcamily --json`（权限未扩大时 Orca 自动沿用原批准，无后台联网检查）。
+
 ### 或本地克隆构建（贡献者开发）
 
 ### 1. 克隆并构建

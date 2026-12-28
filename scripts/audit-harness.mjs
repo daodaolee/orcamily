@@ -1,25 +1,16 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ALLOWED_CAPABILITIES = ['storage:own', 'workspace:read', 'agent:read', 'automation:read'];
-const PITON_SCRIPTS = [
-  'piton/scripts/piton.py',
-  'piton/scripts/install.py',
-  'piton/scripts/diff_gate.py',
-  'piton/scripts/record_io.py',
-  'piton/scripts/messages.py',
-  'piton/scripts/messages.en.json',
-  'piton/scripts/check_small_change.py',
-  'piton/scripts/check_feature_records.py',
-  'piton/scripts/check_hotfix_records.py',
-  'piton/scripts/check_discovery_records.py',
-];
 const MAX_SINGLE_FILE_BYTES = 1024 * 1024;
 const MAX_TOTAL_DIST_BYTES = 50 * 1024 * 1024;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SEMVER_RE = /^\d+\.\d+\.\d+$/;
+const PITON_ACTION_USES_RE = /^\s*(?:-\s*)?uses:\s*daodaolee\/piton@([^\n]*)$/gm;
+const PITON_PINNED_SPEC_RE = /^([0-9a-f]{40})\s+#\s*v(\d+\.\d+\.\d+)\s*$/;
+const HISTORICAL_LOG_RE = /^(?:CHANGELOG\.md|governance\/EVOLUTION\.md|piton\/tasks\/)/;
 const DUE_SOON_DAYS = 14;
 
 function readJson(relPath, errors) {
@@ -125,24 +116,48 @@ function auditExceptionsLedger(today, errors, warnings) {
   for (const ex of data.exceptions) checkSingleException(ex, today, errors, warnings);
 }
 
-function auditPitonKit(errors) {
-  const managedSet = new Set();
-  const manifest = readJson('piton/.piton-manifest.json', errors);
-  for (const [rel, expectedSha] of Object.entries(manifest?.managed_files ?? {})) {
-    const repoRel = path.posix.join('piton', rel);
-    managedSet.add(repoRel);
-    const full = path.join(rootDir, repoRel);
-    if (!fs.existsSync(full)) {
-      errors.push(`Missing piton managed file: ${repoRel}`);
-      continue;
+function auditPitonWorkflowPin(kitVersion, errors) {
+  const ciFull = path.join(rootDir, '.github', 'workflows', 'ci.yml');
+  if (!fs.existsSync(ciFull)) {
+    errors.push('Missing .github/workflows/ci.yml');
+    return;
+  }
+  const matches = [...fs.readFileSync(ciFull, 'utf8').matchAll(PITON_ACTION_USES_RE)];
+  if (matches.length === 0) {
+    errors.push('.github/workflows/ci.yml must invoke uses: daodaolee/piton@<40-hex-sha> # v<kit_version>');
+    return;
+  }
+  for (const m of matches) {
+    const pin = PITON_PINNED_SPEC_RE.exec(m[1].trim());
+    if (!pin) {
+      errors.push(`ci.yml daodaolee/piton must pin 40-hex SHA + '# vX.Y.Z': ${m[0].trim()}`);
+    } else if (SEMVER_RE.test(kitVersion) && pin[2] !== kitVersion) {
+      errors.push(`ci.yml piton version comment (v${pin[2]}) !== manifest kit_version (${kitVersion})`);
     }
-    const actualSha = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex');
-    if (actualSha !== expectedSha) errors.push(`piton managed file hash drift: ${repoRel}`);
   }
-  for (const scriptRel of PITON_SCRIPTS) {
-    if (!fs.existsSync(path.join(rootDir, scriptRel))) errors.push(`Missing piton script: ${scriptRel}`);
+}
+
+function auditPitonExternalPin(errors) {
+  if (fs.existsSync(path.join(rootDir, 'piton', 'scripts'))) {
+    errors.push('piton/scripts/ must not exist in external engine mode (re-vendoring drift)');
   }
-  return managedSet;
+  const manifest = readJson('piton/.piton-manifest.json', errors);
+  if (!manifest) return;
+  if (manifest.engine_mode !== 'external') {
+    errors.push(`piton/.piton-manifest.json engine_mode must be 'external' (got ${String(manifest.engine_mode)})`);
+  }
+  const kitVersion = String(manifest.kit_version ?? '');
+  if (!SEMVER_RE.test(kitVersion)) {
+    errors.push(`piton/.piton-manifest.json kit_version must be semver X.Y.Z (got ${kitVersion})`);
+  }
+  const globs = manifest.diff_gate?.code_globs;
+  if (!Array.isArray(globs) || globs.length === 0 || !globs.every((g) => typeof g === 'string' && g.trim())) {
+    errors.push('piton/.piton-manifest.json diff_gate.code_globs must be a non-empty string array');
+  }
+  if ('managed_files' in manifest) {
+    errors.push('piton/.piton-manifest.json must not declare managed_files in external engine mode');
+  }
+  auditPitonWorkflowPin(kitVersion, errors);
 }
 
 function auditZeroBytecode(relDir, errors) {
@@ -159,23 +174,23 @@ function auditZeroBytecode(relDir, errors) {
   }
 }
 
-function walkMarkdownFiles(relDir, skipSet, acc) {
+function walkMarkdownFiles(relDir, acc) {
   const fullDir = path.join(rootDir, relDir);
   if (!fs.existsSync(fullDir)) return;
   for (const ent of fs.readdirSync(fullDir, { withFileTypes: true })) {
     const rel = path.posix.join(relDir, ent.name);
-    if (ent.isDirectory()) walkMarkdownFiles(rel, skipSet, acc);
-    else if (ent.isFile() && ent.name.endsWith('.md') && !skipSet.has(rel)) acc.push(rel);
+    if (ent.isDirectory()) walkMarkdownFiles(rel, acc);
+    else if (ent.isFile() && ent.name.endsWith('.md')) acc.push(rel);
   }
 }
 
-function auditDocPathDrift(skipSet, errors) {
+function auditDocPathDrift(errors) {
   const mdFiles = [
     'AGENTS.md', 'README.md', 'README.zh-CN.md', 'DESIGN.md', 'GUIDE.md', 'GUIDE.zh-CN.md',
     'CONTRIBUTING.md', 'SECURITY.md', 'ASSETS-LICENSE.md', 'CHANGELOG.md', 'CODE_OF_CONDUCT.md',
   ];
   for (const dir of ['piton', 'openspec', 'governance', 'docs', '.agents/rules']) {
-    walkMarkdownFiles(dir, skipSet, mdFiles);
+    walkMarkdownFiles(dir, mdFiles);
   }
   const linkRe = /\[[^\]]+\]\(([^)]+)\)/g;
   const codePathRe =
@@ -194,6 +209,7 @@ function auditDocPathDrift(skipSet, errors) {
       if (!target || /^(?:https?:|mailto:|conversation:|file:)/.test(target) || /[*<>]/.test(target)) continue;
       if (!fs.existsSync(path.resolve(mdDir, target))) errors.push(`Broken Markdown link in ${mdRel}: ${m[1]}`);
     }
+    if (HISTORICAL_LOG_RE.test(mdRel)) continue;
     for (const m of text.matchAll(codePathRe)) {
       const candidate = m[1].replace(/\/$/, '');
       if (!/[*<>{}]/.test(candidate) && !fs.existsSync(path.join(rootDir, candidate))) {
@@ -265,10 +281,10 @@ function main() {
 
   auditSkillsManifest(now.getTime(), errors, warnings);
   auditExceptionsLedger(today, errors, warnings);
-  const pitonManaged = auditPitonKit(errors);
+  auditPitonExternalPin(errors);
   auditZeroBytecode('', errors);
   auditVersionParity(errors);
-  auditDocPathDrift(pitonManaged, errors);
+  auditDocPathDrift(errors);
   auditCapabilitiesAndDist(errors);
 
   for (const w of warnings) console.log(`  [HARNESS-WARN] ${w}`);
@@ -277,7 +293,7 @@ function main() {
     for (const err of errors) console.error(`  - ${err}`);
     process.exit(1);
   }
-  console.log(`HARNESS_AUDIT_OK (skills, M5 ledger, piton kit, zero bytecode, version parity, doc paths & capabilities verified)`);
+  console.log(`HARNESS_AUDIT_OK (skills, M5 ledger, external piton pin, zero bytecode, version parity, doc paths & capabilities verified)`);
 }
 
 main();
