@@ -44,6 +44,7 @@ export interface RetiredPredecessorConfig {
 }
 
 export interface SourceExcerpt {
+  clipped?: boolean;
   /** Original reference, preserved when verification relocates the excerpt. */
   citedLine?: number;
   filePath: string;
@@ -54,6 +55,7 @@ export interface SourceExcerpt {
 }
 
 export interface CausalField {
+  clipped?: boolean;
   text: string;
   source: 'quoted' | 'curated' | 'inferred' | 'unknown';
   evidenceIds: string[];

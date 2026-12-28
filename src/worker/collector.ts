@@ -1347,6 +1347,7 @@ export async function buildOrReuseDiskDigest(
     lineNo: number;
     snippet: string;
     rawLine: string;
+    clipped?: boolean;
     relation: 'handoff' | 'collab';
   }> = [];
 
@@ -1369,6 +1370,7 @@ export async function buildOrReuseDiskDigest(
         lineNo: m.lineNo,
         snippet: m.snippet,
         rawLine: m.rawLine,
+        clipped: m.clipped,
         relation: m.relation,
       });
     }

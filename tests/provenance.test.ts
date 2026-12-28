@@ -1057,7 +1057,7 @@ test('permission-release rules downgrade from fake handoff transfers to decision
 
   const realExecutedHandoff: RawLineageHandoff = {
     ...zhPolicyRelease,
-    id: 'lineage-real-transfer',
+    id: 'lineage-real-transfer', toBotId: 'bot-eng',
     title: '放行并正式移交独立组件仓由 Forge 接管',
     summary: '完成构建流水线验证后正式移交独立仓库给 Forge 维护。',
     after: 'Forge 接管全部代码仓与自动化测试（Item #88）。',

@@ -1,3 +1,5 @@
+import { referenceClauses, isPermissionReleaseOnlyHandoff } from './claims.ts';
+export { isPermissionReleaseOnlyHandoff };
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,7 +21,7 @@ import {
 
 export { redactSecrets };
 
-export const PARSER_VERSION = 'v2.5.2';
+export const PARSER_VERSION = 'v2.6.0';
 export const DEFAULT_MAX_READ_BYTES = 196_608; // 192 KiB cap per file
 
 export interface RawLineageHandoff {
@@ -57,6 +59,7 @@ export interface CrossBotMention {
   date: string;
   lineNo: number;
   snippet: string;
+  clipped?: boolean;
   rawLine: string;
   relation: 'handoff' | 'collab';
 }
@@ -468,15 +471,7 @@ export function classifyBotReferenceInText(
   rawText: string,
   targetBot: BotConfig
 ): CrossBotMentionRelation | null {
-  // A directory listing is not a story about each pair. Filter per clause so a
-  // separate sentence about a named resident still has its own evidence.
-  rawText = rawText.split(/[。；;\n]+/).filter((part) => {
-    const inventory = /(?:\bbot\s+list\b|\broster\b|list of (?:active )?bots|(?:active )?bots\s*[:：]|名单|名册|清单|花名册|[共计]\s*\d+\s*(?:个|位|名))/i;
-    const ids = part.match(/[（(]\s*bot(?:-[\w-]+)?\s*[)）]/gi);
-    const entries = part.match(/(?:\bbot:|bots\/)[^，,、\s]+/gi);
-    return !(ids && ids.length >= 2) && !(entries && entries.length >= 3) &&
-      !(inventory.test(part) && /[、，,|]|\bbot\s+list\b/i.test(part));
-  }).join('；');
+  rawText = referenceClauses(rawText);
   const exactDirs = extractExactBotsDirIds(rawText);
   const cleanProse = stripPathsUrlsAndCodePaths(rawText);
 
@@ -531,7 +526,7 @@ export function classifyBotReferenceInText(
       const hasReleaseOverride =
         /解除原?暂不|明确放行|放行|恢复联动|re-?enable\s+collab|allow\s+sync/i.test(sub);
       const negationRe = new RegExp(
-        `(?:暂不|不要|严禁|禁止|切勿|无需|不再|避免|不与|不在|不得|不曾提到|未提及|勿|do\\s+not\\s+(?:contact|link|sync|mention)|don't\\s+(?:contact|link|sync|mention)|never\\s+contact|not\\s+linked\\s+with)[^，。；\\n]{0,28}(?:${nameEsc}|${idEsc})|(?:${nameEsc}|${idEsc})[^，。；\\n]{0,16}(?:暂不联动|不联动|无关|不再联动|is\\s+unrelated)`,
+        `(?:暂不|不要|严禁|禁止|切勿|无需|不再|避免|不与|不在|不得|不曾提到|未提到|未提及|没有提到|没有提及|没提到|没提及|勿|do\\s+not\\s+(?:contact|link|sync|mention)|don't\\s+(?:contact|link|sync|mention)|never\\s+contact|not\\s+linked\\s+with)[^，。；\\n]{0,28}(?:${nameEsc}|${idEsc})|(?:${nameEsc}|${idEsc})[^，。；\\n]{0,16}(?:暂不联动|不联动|无关|不再联动|is\\s+unrelated)`,
         'i'
       );
 
@@ -964,6 +959,7 @@ export function parseMemoryMarkdown(
           date,
           lineNo,
           snippet: compactSummary(cleanBody, 48),
+          clipped: Array.from(redactSecrets(raw).trim()).length > READABLE_LIMIT,
           rawLine: fullRawRedacted,
           relation,
         });
@@ -1012,6 +1008,7 @@ export function parseMemoryMarkdown(
       const afterClean = truncateCodePoints(stripMarkdownInline(cleanBody), READABLE_LIMIT);
       const afterMeta: CausalField = {
         text: afterClean,
+        clipped: Array.from(stripMarkdownInline(cleanBody)).length > READABLE_LIMIT,
         source: 'quoted',
         evidenceIds: primaryEvIds,
       };
@@ -1410,22 +1407,6 @@ const EXECUTED_TRANSFER_RE =
   /移交|转交|交付|交接|派单|派活|流转|移入|并入|合并|迁入|拆出|接管|接手|承接|\b(?:handed\s+off|handoff|hand\s+off|handed\s+it\s+to|delivered\s+to|routed\s+to|dispatched\s+to|passed\s+to|merged?\s+into|migrated?\s+to|split\s+off|transferred?\s+to|took\s+over)\b/i;
 
 /**
- * Guards curated lineage entries declared with `kind: "handoff"` that actually describe
- * an authorization / policy-release rule (e.g. lifting a collaboration ban or allowing
- * on-demand queries) with zero executed asset/repo/task transfer, downgrading them to
- * `'decision'` so they never render a fake paper-plane handoff bridge.
- */
-export function isPermissionReleaseOnlyHandoff(h: RawLineageHandoff): boolean {
-  if (h.kind !== 'handoff' || h.bridgeType !== 'verified-handoff') return false;
-  if (h.historicalPredecessor || h.fromHistoricalLabel || h.supersedes) return false;
-  if ((h.evidence ?? []).some((e) => e.kind === 'predecessor' || e.kind === 'commit')) {
-    return false;
-  }
-  const activeClaims = `${h.title}；${h.summary}；${h.after}`;
-  return PERMISSION_RELEASE_RE.test(activeClaims) && !EXECUTED_TRANSFER_RE.test(activeClaims);
-}
-
-/**
  * Converts verified lineage entries + auto-detected MEMORY mentions into LineageBridge[]
  * and per-bot ProvenanceNode entries with honest `CausalField` source attribution,
  * `historicalPredecessor`, and `eventGroupKey`.
@@ -1439,6 +1420,7 @@ export function buildLineageAndBridges(
     filePath: string;
     lineNo: number;
     snippet: string;
+    clipped?: boolean;
     rawLine?: string;
     relation?: 'handoff' | 'collab';
   }>,
@@ -1448,7 +1430,7 @@ export function buildLineageAndBridges(
   const bridges: LineageBridge[] = [];
 
   for (const h of handoffs) {
-    const policyReleaseOnly = isPermissionReleaseOnlyHandoff(h);
+    const policyReleaseOnly = isPermissionReleaseOnlyHandoff(h, botsById);
     const effectiveKind: ProvenanceKind = policyReleaseOnly ? 'decision' : h.kind;
     const anchorIds = new Set<string>([h.fromBotId, h.toBotId]);
     if (h.historicalPredecessor?.anchorBotId) {
@@ -1591,7 +1573,7 @@ export function buildLineageAndBridges(
       after: afterClean,
       beforeMeta: { text: '', source: 'unknown', evidenceIds: [] },
       whyMeta: { text: '', source: 'unknown', evidenceIds: [] },
-      afterMeta: { text: afterClean, source: 'quoted', evidenceIds: [shortFile] },
+      afterMeta: { text: afterClean, source: 'quoted', clipped: m.clipped, evidenceIds: [shortFile] },
       evidence,
       rawRef: fullRaw,
       excerpts: [
@@ -1600,6 +1582,7 @@ export function buildLineageAndBridges(
           startLine: m.lineNo,
           endLine: m.lineNo,
           excerpt: fullRaw,
+          clipped: m.clipped,
           verification: 'matched',
         },
       ],
@@ -1613,6 +1596,7 @@ function sanitizeCausalMeta(meta?: CausalField): CausalField | undefined {
   if (!meta) return undefined;
   return {
     text: redactSecrets(meta.text),
+    clipped: meta.clipped,
     source: meta.source,
     evidenceIds: meta.evidenceIds.map((id) => redactSecrets(id)),
   };
@@ -1626,6 +1610,7 @@ function sanitizeExcerpts(excerpts?: SourceExcerpt[]): SourceExcerpt[] | undefin
     startLine: ex.startLine,
     endLine: ex.endLine,
     excerpt: redactSecrets(ex.excerpt),
+    clipped: ex.clipped,
     verification: ex.verification,
   }));
 }

@@ -38,16 +38,16 @@ const labels: Record<EvidenceRef['kind'], (ref: EvidenceRef) => string> = {
 };
 
 
-function limited(value: string, { t }: Strings) {
-  return value.endsWith('…') && Array.from(value).length >= READABLE_LIMIT
+function limited(value: string, { t }: Strings, clipped?: boolean) {
+  return clipped ?? (value.endsWith('…') && Array.from(value).length >= READABLE_LIMIT)
     ? `<small class="notice">${t('clipped')}</small>` : '';
 }
 
-export function readable(value: string, ui: Strings, max = 100) {
+export function readable(value: string, ui: Strings, max = 100, clipped?: boolean) {
   const chars = Array.from(value);
-  if (chars.length <= max) return `<div class="prose">${esc(value)}</div>`;
+  if (chars.length <= max) return `<div class="prose">${esc(value)}${clipped ? limited(value, ui, true) : ''}</div>`;
   return `<div class="prose"><span>${esc(chars.slice(0, max).join('').trimEnd())}…</span>
-    <span hidden>${esc(value)}${limited(value, ui)}</span>
+    <span hidden>${esc(value)}${limited(value, ui, clipped)}</span>
     <button data-read aria-expanded="false">${ui.t('seeMore')}${I.down}</button></div>`;
 }
 
@@ -62,7 +62,7 @@ export function evidenceSlip({ ref, excerpt: x }: Slip, ui: Strings) {
   const body = x?.excerpt
     ? `<details class="raw" data-cite="${value}">
     <summary aria-label="${t(status === 'lineOnly' ? 'cited' : 'excerpt')} · ${label} · ${t(status)}">${face}</summary>
-    <div class="rubbing"><code title="${esc(x.filePath)}">${esc(location)}:<span>${x.startLine}${range}</span></code><pre>${esc(x.excerpt)}</pre>${limited(x.excerpt, ui)}</div>
+    <div class="rubbing"><code title="${esc(x.filePath)}">${esc(location)}:<span>${x.startLine}${range}</span></code><pre>${esc(x.excerpt)}</pre>${limited(x.excerpt, ui, x.clipped)}</div>
     </details>`
     : `<div class="reference">${face}</div>`;
   const copy = value
@@ -86,7 +86,7 @@ export function storyBeatRail(n: RecordData, ui: Strings) {
     const ink = mention ? 'lake' : (['stone', 'amber', 'pine'] as const)[i];
     const glyph = mention ? I.beatMention : beatIcons[key];
     return `<li data-ink="${ink}"><h4><span class="beat-title">${glyph}${t(title)}</span><small class="badge ${source}">${t(source)}</small></h4>
-      ${readable(value, ui)}</li>`;
+      ${readable(value, ui, 100, meta?.clipped)}</li>`;
   }).join('');
   return beats ? `<ol class="beats">${beats}</ol>` : '';
 }
