@@ -341,29 +341,23 @@ export function redactSecrets(input: string): string {
   );
 }
 
+export type NavigateOutcome = 'chat' | 'home' | 'terminal' | 'workspace';
+export type NavigateFailReason = 'unavailable' | 'missing-binding' | 'stale-binding';
+export type NavigateResult = { ok: true; outcome: NavigateOutcome } | { ok: false; reason: NavigateFailReason };
+export interface NavigateInput {
+  resident: string; number: number; target: 'chat' | 'worker';
+  expectedItemUid?: string; expectedDispatchId?: string; expectedChatId?: string;
+  expectedSessionId?: string; expectedWorkspaceId?: string; expectedTerminalId?: string;
+}
+
 declare module 'orca' {
   interface PluginRequests {
-    'island.snapshot': {
-      input: { forceRefresh?: boolean; mode?: 'live' | 'demo'; lang?: 'zh' | 'en' };
-      output: IslandSnapshot;
-    };
-    'island.navigate': {
-      input: { resident: string; number: number; target: 'chat' | 'worker' };
-      output: 'chat' | 'home' | 'terminal' | 'workspace' | 'unavailable';
-    };
-    'island.copy': {
-      input: { text: string };
-      output: { ok: boolean };
-    };
+    'island.snapshot': { input: { forceRefresh?: boolean; mode?: 'live' | 'demo'; lang?: 'zh' | 'en' }; output: IslandSnapshot };
+    'island.navigate': { input: NavigateInput; output: NavigateResult };
+    'island.copy': { input: { text: string }; output: { ok: boolean } };
   }
   interface PluginPanelEvents {
-    'island.updated': {
-      generatedAt: number;
-      workingBotCount: number;
-      attentionBotCount: number;
-    };
-    'island.focus': {
-      botId?: string;
-    };
+    'island.updated': { generatedAt: number; workingBotCount: number; attentionBotCount: number };
+    'island.focus': { botId?: string };
   }
 }

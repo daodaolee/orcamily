@@ -492,7 +492,7 @@ export function classifyBotReferenceInText(
   if (!hasExplicit && !hasPlainName) return null;
 
   const clauses = rawText
-    .split(/[。；\n]+/)
+    .split(/[。；;\n！!？?]+/)
     .map((c) => c.trim())
     .filter(Boolean);
 

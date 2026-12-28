@@ -94,6 +94,7 @@ const copy = {
   taskWorker: ['去工作区', 'Workspace'],
   homeOnly: ['未找到任务会话，已打开主会话', 'Task chat missing. Opened Home instead.'],
   workspaceOnly: ['已请求打开工作区，未指定标签页', 'Workspace requested. No tab selected.'],
+  focusStale: ['该事项状态已更新，请刷新后再试', 'This task changed. Refresh and try again.'],
   focusFailed: ['暂时无法跳转，仍可查看详情', 'Could not open in Orca. Details are available here.'],
   tools: ['维护工具', 'Maintenance'],
   background: ['之前与缘由', 'Background'],

@@ -993,7 +993,6 @@ button.route.sent svg { animation: cast .48s ease; }
   .floating-card .endpoint { gap: 2px; padding-block: 2px; }
   .floating-card .endpoint bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .floating-card .journey { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
-
   .paper-scroll { padding: 1px 3px; }
   .paper-scroll:has(> .context + .sources) { display: grid; grid-template-columns: auto 1fr; align-content: start; }
   .paper-scroll > * { grid-column: 1 / -1; }
@@ -1021,7 +1020,6 @@ button.route.sent svg { animation: cast .48s ease; }
   .bottom-dock { bottom: 13px; gap: 8px; }
   #exit:not(:empty) { position: absolute; top: 49px; left: 0; }
   .brand:has(#exit:not(:empty)) #btn-home-reset b { max-width: 80px; }
-
   .hud-root:has(aside:not([hidden])) #exit { display: none; }
   .roster-popover { max-height: min(62vh,100% - 120px) !important; }
   aside.floating-card[data-book=lens] { max-height: min(25vh,235px); }
@@ -1046,8 +1044,12 @@ button.route.sent svg { animation: cast .48s ease; }
   .languages button { min-width: 32px; }
   [data-tab] { font-size: 12px; }
 }
-@media (max-height: 675px) and (max-width: 619px) {
-  aside.floating-card[data-book=lineage]:not(.reading) { max-height: 29vh; }
+@media (max-height: 700px) and (max-width: 619px) {
+  aside.floating-card[data-book=lineage]:not(.reading) { max-height: min(36.5vh, 260px); }
+  .floating-card[data-book=lineage] .page { padding-block: 5px 8px; }
+  .floating-card[data-book=lineage] .page-head { min-height: 32px; padding-bottom: 2px; }
+  .floating-card[data-book=lineage] .endpoint .avatar { width: 30px; height: 30px; }
+  .floating-card[data-book=lineage] :is(.story-title, .beats li[data-ink=pine]) { margin-block: 1px 3px; }
   .marks .relief { height: 16px; width: 16px; }
   .marks { gap: 2px; padding-block: 5px; }
   .marks button { height: 52px; }

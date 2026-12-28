@@ -83,8 +83,10 @@ function preview(text: string) {
     .replace(/^\s*(?:#{1,6}|[-*])\s+/gm, '').replace(/\s+/g, ' ').trim());
 }
 
-function route(b: BotSnapshot, it: LiveWorkItem, target = 'chat') {
-  return `data-focus="${target}" data-resident="${esc(b.config.id)}" data-number="${it.number}"`;
+function route(b: BotSnapshot, it: LiveWorkItem, target: 'chat' | 'worker' = 'chat') {
+  const uid = it.uid ? ` data-item-uid="${esc(it.uid)}"` : '';
+  const dispatch = target === 'worker' && it.dispatch ? ` data-dispatch-id="${esc(it.dispatch)}"` : '';
+  return `data-focus="${target}" data-resident="${esc(b.config.id)}" data-number="${it.number}"${uid}${dispatch}`;
 }
 
 function destinations(b: BotSnapshot, it: LiveWorkItem, {t}: Strings) {

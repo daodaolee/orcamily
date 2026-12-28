@@ -227,9 +227,11 @@ export default function activate(orca: OrcaWorkerApi): void {
     return toStrictJson(snap);
   });
 
-  orca.panels.handle('island.navigate', async input => {
-    if (isMockHost || process.env.ORCAMILY_DISABLE_CLI === '1') return 'unavailable';
-    return focusTask(lastSnapshotByMode.live, input);
+  orca.panels.handle('island.navigate', async (input) => {
+    if (isMockHost || process.env.ORCAMILY_DISABLE_CLI === '1') {
+      return { ok: false, reason: 'unavailable' } as const;
+    }
+    return toStrictJson(await focusTask(lastSnapshotByMode.live, input));
   });
 
   orca.panels.handle('island.copy', async (input) => {
