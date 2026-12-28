@@ -5,7 +5,7 @@
 <h1 align="center">Orcamily</h1>
 
 <p align="center">
-  <a href="./README.md">English</a> | <strong>简体中文</strong>
+  <a href="./README.md">English</a> | <strong>简体中文</strong> | <a href="https://daodaolee.cn/orcamily/">在线 3D 演示</a>
 </p>
 
 <p align="center">
@@ -20,6 +20,8 @@
 ---
 
 ## 视觉预览
+
+在线体验交互式 3D 演示：[https://daodaolee.cn/orcamily/](https://daodaolee.cn/orcamily/)
 
 | 日间全岛总览（`俯瞰`） | 夜间暖灯模式（`焦木与暖铜`） |
 | --- | --- |
@@ -53,7 +55,7 @@ orca plugin open daodaolee.orcamily --panel island --json
 
 ### 或本地克隆构建（贡献者开发）
 
-### 1. 克隆并构建
+#### 1. 克隆并构建
 
 ```sh
 git clone https://github.com/daodaolee/orcamily.git orcamily
@@ -61,7 +63,7 @@ cd orcamily
 npm run build
 ```
 
-### 2. 预检插件权限（先不加 `--approve`）
+#### 2. 预检插件权限（先不加 `--approve`）
 
 先运行不带 `--approve` 的加载命令，查看 Orca 打印的权限摘要与精确批准指纹：
 
@@ -78,7 +80,7 @@ orca plugin dev load /path/to/orcamily --json
 | `agent:read` | 从 Orca 宿主读取实时 Agent / Worker 运行状态 |
 | `automation:read` | 从 Orca 宿主读取定时自动化任务元数据 |
 
-### 3. 批准指纹并打开小岛面板
+#### 3. 批准指纹并打开小岛面板
 
 确认无误后，填入上一步输出的 `<fingerprint>` 执行批准，并打开面板：
 
@@ -93,10 +95,10 @@ orca plugin open local.orcamily --panel island --json
 
 ## Agent-Native 一键引导配置（推荐）
 
-无需手写配置 JSON。直接将下方提示词发给**你自己的 Orca Agent**，由它严格按照 [`GUIDE.zh-CN.md`](./GUIDE.zh-CN.md)（[English Guide](./GUIDE.md)）的四步只读 SOP 完成初始化：
+通过 `orca plugin install daodaolee/orcamily` 安装后即可**零配置开箱即用**——Orcamily 会自动发现本机 Orca Bot 及其真实头像。若希望进一步定制分区、标签或能力边界而无需手写 JSON，直接将下方提示词发给**你自己的 Orca Agent**（无需本地克隆仓库，严格遵循 [`GUIDE.zh-CN.md`](./GUIDE.zh-CN.md) / [English Guide](./GUIDE.md) 的 4 步只读 SOP）：
 
 ```text
-请阅读 /path/to/orcamily/GUIDE.zh-CN.md，严格按照其中的 4 步只读引导 SOP 为我本机的 Orca Bot 配置 Orcamily：
+请阅读 https://raw.githubusercontent.com/daodaolee/orcamily/main/GUIDE.zh-CN.md，严格按照其中的 4 步只读引导 SOP 为我本机的 Orca Bot 配置 Orcamily：
 1. 仅以只读方式盘点我的 Bot、仓库，以及 ~/.orca/bots/*/SOUL.md 与 MEMORY.md。
 2. 将各 Bot 归类至 5 大原型（engineering | content | media | ops | general），并标出疑似职责重叠。
 3. 向我展示草案对照表与可选的 3 行极简 SOUL.md 建议，绝对不要修改或覆盖任何 SOUL.md / MEMORY.md。
@@ -172,6 +174,8 @@ node scripts/audit-harness.mjs
 node scripts/check-readability.mjs --all
 ```
 
+记录与 diff-gate 门禁通过外置 [`daodaolee/piton`](https://github.com/daodaolee/piton) `v0.6.0` 引擎执行（已在 `.github/workflows/ci.yml` 中按 commit SHA 锁定）；本地可运行 `uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton check . --base origin/main`（或 `python3 -B ~/.agents/skills/piton/scripts/piton.py check . --base origin/main`）。
+
 若本机已安装 Orca CLI，可进一步运行宿主侧插件校验：
 
 ```sh
@@ -189,7 +193,7 @@ orca plugin inspect . --json
 
 Orcamily 采用人机协同维护模式，AI 编码 Agent 严格受 [`AGENTS.md`](./AGENTS.md)、[`piton/constitution.md`](./piton/constitution.md) 与 [`governance/autonomy-policy.md`](./governance/autonomy-policy.md) 约束：
 
-- **自动化门禁与草案 PR：** AI 负责运行类型/隐私/可读性/自演进门禁、按评估矩阵对 Issue 分诊，并提交经独立干净上下文评审的 Draft PR。
+- **自动化门禁与草案 PR：** AI 负责运行类型/隐私/可读性/自演进门禁与外置 `daodaolee/piton` `v0.6.0` 记录及 diff-gate 校验（在 `.github/workflows/ci.yml` 中按 SHA 锁定）、按评估矩阵对 Issue 分诊，并提交经独立干净上下文评审的 Draft PR。
 - **人类维护者最终签字权：** 所有 PR 合并、Git 标签、GitHub Release 发布（默认仅生成 `draft: true`）、对外公开回复，以及对 `orca-plugin.json` 权限、`ASSETS-LICENSE.md` 或隐私安全红线的任何调整，均须经人类维护者明确审批（`.github/CODEOWNERS`）。
 
 ---
