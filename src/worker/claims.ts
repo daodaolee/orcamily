@@ -10,11 +10,11 @@ const inventory =
 const rosterHead =
   /^[^：:]{0,28}(?:\bbot\s+list\b|\broster\b|list of (?:active )?bots|(?:active )?bots|名单|名册|清单|花名册)\s*[:：]/i;
 const action =
-  /提到|提及|联动|询问|转交|发给|移交|同步|交接|并入|合并|接管|承接|拆出|协同|配合|共享|召回|直接去问|问\s*bot:|\b(?:ask\w*|mention\w*|contact\w*|handoff|hand\s*off|collaborat\w*|sync\w*)\b/i;
+  /提到|提及|联动|询问|转交|发给|移交|同步|交接|并入|合并|接管|承接|拆出|协同|配合|共享|召回|抄送|通知|联系|(?<!申)请|让|叫|更新|维护|整理|确认|核对|直接去问|问\s*bot:|\b(?:ask\w*|mention\w*|contact\w*|handoff|hand\s*off|collaborat\w*|sync\w*|updat\w*|maintain\w*|confirm\w*|verif\w*)\b/i;
 
 function filterSentenceClauses(sentence: string): string[] {
   const parts = sentence.split(
-    /[；;]+|而是|但是|但(?=笔记|提到|提及)|[，,](?=[^，,；;\n]{0,20}(?:提到|提及|询问|转交|发给|移交|联动|同步|\b(?:ask\w*|mention\w*|contact\w*)\b))/i
+    /[；;]+|而是|但是|但(?=笔记|提到|提及)|[，,](?=[^，,；;\n]{0,20}(?:提到|提及|询问|转交|发给|移交|联动|同步|抄送|(?<!申)请|让|叫|更新|维护|整理|确认|核对|\b(?:ask\w*|mention\w*|contact\w*|updat\w*|confirm\w*)\b))/i
   );
   const kept: string[] = [];
   let inRoster = false;
@@ -54,14 +54,33 @@ const negatedVerb =
 const futureJiang =
   /(?<!已)将(?:\s*(?:于|在|会|要|再|先|尽快|陆续|分批|择期|按期|正式))?\s*(?:移交|转交|交付|交接|派单|派活|流转|移入|并入|合并|迁入|拆出|交给|发给|发送给|递交|送达|转给|签收|接收|收到|接管|接手|向|给|由|从|把)/;
 const unreal =
-  /未|没|并非|不是|不曾|不会|不能|不再|不予|不允许|无需|无须|不必|不用|毋须|切勿|暂不|永不|决不|绝不|并不|仍不|尚不|概不|否认|否定|拒绝|约定|约好|批准|同意|许可|获批|申请|放行(?!后)|授予|禁止|取消|失败|暂缓|待定|尚待|拟于|计划(?!书|表|稿|案|册|文档|文件|材料|清单)|准备|预约|预定|预计|将于|明天|明日|下周|以后|将来|今后|可以|可按|允许|获准|授权(?!后)|是否|如果|如需|[?？]|\b(?:not|never|no|cannot|will|shall|may|can|could|would|scheduled|planned|(?<!(?:the|a|an|this|that)\s)pending|approved|permitted|allowed|authorized|permission|tomorrow|if)\b|n't\b/i;
-const complete =
-  /已(?!确认(?:不|未|没|无需|无须|不必|不用|暂不))|(?<!将|拟|待|未|没|不)正式|完成|成功|完毕|了|\b(?:handed|sent|delivered|routed|dispatched|passed|merged|migrated|split off|transferred|received|acknowledged|took)\b/i;
+  /未|没|并非|不是|不曾|不会|不能|不再|不予|不允许|无需|无须|不必|不用|毋须|切勿|暂不|永不|决不|绝不|并不|仍不|尚不|概不|否认|否定|拒绝|约定|约好|批准|同意|许可|获批|申请|放行(?!后)|授予|禁止|取消|失败|暂缓|待定|尚待|有待|等待|留待|^待|(?<!模|虚|比|草)拟(?=\s*(?:于|将|向|给|对|往|至|把|由|从|自|在|按|正式|尽快|择期|分批|陆续|先|再|移|转|交|派|流|并|合|迁|拆|发|递|送|签|接|收))|打算|企图|试图|计划(?!书|表|稿|案|册|文档|文件|材料|清单)|准备|预约|预定|预计|即将|将要|将于|明天|明日|下周|以后|将来|今后|可以|可按|允许|获准|授权(?!后)|是否|如果|如需|[?？]|\b(?:not|never|no|cannot|will|shall|may|can|could|would|scheduled|planned|(?<!(?:the|a|an|this|that)\s)pending|approved|permitted|allowed|authorized|permission|tomorrow|if|yet\s+to|fail(?:ed|s|ing)?|cancell?(?:ed|ing|ation)?|cancels?|den(?:y|ies|ied|ying)|refus(?:e|es|ed|ing)|reject(?:s|ed|ing)?|declin(?:e|es|ed|ing)|intend(?:s|ed|ing)?\s+to|going\s+to|about\s+to|supposed\s+to|expected\s+to)\b|n't\b/i;
+const completedDisposalVerb =
+  /(?:移交|转交|交付|交接|派单|派活|流转|移入|并入|合并|迁入|拆出|交给|发给|发送给|发送|递交|送达|转给|签收|接收|收到|接管|接手)[^，,。；;\n]*(?:(?<!为|除)了(?!解)|完成|完毕|成功)/;
+const explicitComplete =
+  /已(?!确认(?:不|未|没|无需|无须|不必|不用|暂不))|完成|成功|完毕|(?<!为|除)了(?!解)|\b(?:handed|sent|delivered|routed|dispatched|passed|merged|migrated|split off|transferred|received|acknowledged|took)\b/i;
+const formalBlockedPrefix =
+  /未|没|不|莫|勿|毋|尚|待(?!审)|(?<!模|虚|比|草)拟|打算|企图|试图|准备|计划(?!书|表|稿|案|册|文档|文件|材料|清单)/;
 const nonTransferMeta =
   /与\s*\d{4}-\d{2}-\d{2}|一并生效|名单|名册|交付通知|交付日期|交付时间|交付排期|交付方案|交付标准|交付要求|签收通知/;
 
+function hasUncompletedJiang(clause: string): boolean {
+  if (!/(?<!已|已经|老|麻|名|猛|主|大|少|中|上|准)将/.test(clause) || /已[^将]*将/.test(clause)) return false;
+  return !completedDisposalVerb.test(clause);
+}
+
+// Bare "正式" never proves execution when any future, intent, pending, negation, or uncompleted "将" precedes it in the clause.
+export function hasCompletion(clause: string): boolean {
+  if (explicitComplete.test(clause)) return true;
+  const idx = clause.indexOf('正式');
+  if (idx < 0) return false;
+  const prefix = clause.slice(0, idx);
+  if (formalBlockedPrefix.test(prefix)) return false;
+  return !(/将/.test(prefix) && !/已[^将]*将/.test(prefix));
+}
+
 function isUnreal(clause: string): boolean {
-  return unreal.test(clause) || negatedVerb.test(clause) || futureJiang.test(clause);
+  return unreal.test(clause) || negatedVerb.test(clause) || futureJiang.test(clause) || hasUncompletedJiang(clause);
 }
 
 function escapeRe(value: string): string {
@@ -145,7 +164,7 @@ function executed(clause: string, h: RawLineageHandoff, bots: Map<string, BotCon
   if (currentNegated && /^(?:此前|上次|早先|先前|往期|过去|之前)/.test(clause)) return false;
   const accepted = clause.match(receipt);
   const verb = accepted ?? clause.match(delivery);
-  if (!verb || !complete.test(clause)) return false;
+  if (!verb || !hasCompletion(clause)) return false;
   return matchesDirection(clause, verb, !!accepted, h, bots);
 }
 

@@ -7,10 +7,16 @@ import {
   type RawLineageHandoff,
 } from '../src/worker/provenance.ts';
 import { isTransfer, type BotConfig } from '../src/protocol.ts';
+import { hasCompletion } from '../src/worker/claims.ts';
 import { causal } from '../src/panel/ui/evidence.ts';
 import { strings } from '../src/panel/i18n.ts';
 
-const bots = ['灯塔', '画室', '书亭'].map((name) => ({ id: name, name }) as BotConfig);
+const aliases: Record<string, string[]> = {
+  灯塔: ['Lighthouse'],
+  画室: ['Studio', 'Gallery'],
+  书亭: ['Bookshop'],
+};
+const bots = ['灯塔', '画室', '书亭'].map((name) => ({ id: name, name, aliases: aliases[name] }) as BotConfig);
 const byId = new Map(bots.map((b) => [b.id, b]));
 const base: RawLineageHandoff = {
   id: 'card',
@@ -45,10 +51,18 @@ for (const [completed, rows] of [
       'The proof hasn’t been sent.',
       'The proof hasn‘t been sent.',
       '灯塔将正式移交给画室',
+      '灯塔拟将样片正式发给画室',
+      '灯塔拟向画室正式移交样片',
+      '灯塔打算将样片正式移交给画室',
+      '灯塔将样片正式移交给画室',
       '灯塔授予画室查阅权限，若通过审核，灯塔将正式交付画室。',
       '灯塔确认不交付画室',
       '已确认无需交付画室',
       '此前已交付旧版，本次尚未发给画室。',
+      'The proof has yet to be delivered to Studio.',
+      'The draft failed to be delivered to Studio.',
+      'The handoff was canceled after being dispatched to Studio.',
+      'Lighthouse denied that it sent the proof to Studio.',
       'Not delivered to Gallery',
       'Scheduled to hand off tomorrow',
       'Can we hand off the file?',
@@ -59,7 +73,9 @@ for (const [completed, rows] of [
     true,
     [
       '灯塔已将样片发给画室',
+      '灯塔将样片交给了画室',
       '灯塔已将项目计划书交付画室。',
+      'The plan document was sent to Studio.',
       '灯塔已向画室交付样片',
       '画室已从灯塔收到样片',
       '灯塔已将样片发给画室并由画室签收',
@@ -122,6 +138,23 @@ test('rosters and negation stay scoped across semicolons while recovering later 
       text
     );
   }
+});
+
+test('请 bot:书亭 更新 bot 名单', () => {
+  const studioBots = (
+    [
+      ['beacon', '灯塔'],
+      ['gallery', '画室'],
+      ['studio', '书亭'],
+      ['workshop', '工坊'],
+    ] as const
+  ).map(([id, name]) => ({ id, name }) as BotConfig);
+  const mentions = (line: string) =>
+    parseMemoryMarkdown('- 2026-12-24 | ' + line, 'test.md', 'gallery', studioBots).mentions.map((m) => m.targetBotId);
+  assert.deepEqual(mentions('请 bot:书亭 更新 bot 名单'), ['studio']);
+  assert.deepEqual(mentions('名单：bot:灯塔；bot:工坊。请向 bot:书亭 确认'), ['studio']);
+  assert.deepEqual(mentions('名单：bot:灯塔；bot:书亭'), []);
+  assert.deepEqual(mentions('值班名单：bot:灯塔 与 bot:工坊！另提到 bot:书亭。'), ['studio']);
 });
 
 test('a clipped line remains labelled after stripping its date and sanitizing', () => {
@@ -189,4 +222,8 @@ test('completed and negated actions stay local to the named party', () => {
     const { bridges } = buildLineageAndBridges([{ ...base, summary }], [], byId);
     assert.equal(isTransfer(bridges[0]!), true, summary);
   }
+  for (const blocked of ['灯塔拟将样片正式发给画室', '灯塔打算将样片正式移交给画室', '灯塔将样片正式移交给画室', '移交画室']) {
+    assert.equal(hasCompletion(blocked), false, blocked);
+  }
+  assert.equal(hasCompletion('授权后正式移交画室'), true);
 });
