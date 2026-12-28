@@ -16,7 +16,7 @@ function controlKey(node: HTMLElement): string {
     bot || record || lensTag !== undefined || event || owner || tag || section;
   return hasIdentity
     ? JSON.stringify([
-        node.tagName, bot, job, record, lensTag, event, task, tag, section, owner, node.className,
+        node.tagName, bot, job, record, lensTag, event, task, tag, section, owner, node.dataset.focus, node.className,
       ])
     : '';
 }
@@ -138,19 +138,39 @@ export function handleTablistKeydown(ev: KeyboardEvent): void {
 
 const ONBOARDING_DISMISSED_KEY = 'orcamily.onboardingDismissed.v1';
 export const readOnboardingDismissed = (): boolean => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('onboarding') === '1') return false;
-      if (params.get('onboarding') === '0') return true;
-      return window.localStorage?.getItem(ONBOARDING_DISMISSED_KEY) === '1';
-    } catch {
-      return false;
-    }
-  };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('onboarding') === '1') return false;
+    if (params.get('onboarding') === '0') return true;
+    return window.localStorage?.getItem(ONBOARDING_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 export const markOnboardingDismissed = () => {
-    try {
-      window.localStorage?.setItem(ONBOARDING_DISMISSED_KEY, '1');
-    } catch {
-      // ignore
-    }
-  };
+  try {
+    window.localStorage?.setItem(ONBOARDING_DISMISSED_KEY, '1');
+  } catch {
+    // ignore
+  }
+};
+
+// A visit to Lens destroys the drawer. Remember semantic references, never DOM nodes.
+export function readingPlace(pane: HTMLElement) {
+  const open = Array.from(pane.querySelectorAll<HTMLDetailsElement>('details[open]'),
+    d => d.dataset.cite ?? d.className);
+  const expanded = Array.from(pane.querySelectorAll<HTMLElement>('[data-read][aria-expanded=true]'),
+    b => b.closest<HTMLElement>('[data-ink]')?.dataset.ink);
+  return { open, expanded, scroll: pane.scrollTop };
+}
+
+export function resumeReading(pane: HTMLElement, place: ReturnType<typeof readingPlace>) {
+  pane.querySelectorAll<HTMLDetailsElement>('details').forEach(d => {
+    d.open = place.open.includes(d.dataset.cite ?? d.className);
+  });
+  pane.querySelectorAll<HTMLButtonElement>('.beats [data-read][aria-expanded=false]').forEach(btn => {
+    const ink = btn.closest<HTMLElement>('[data-ink]')?.dataset.ink;
+    if (ink && place.expanded.includes(ink)) btn.click();
+  });
+  pane.scrollTop = place.scroll;
+}

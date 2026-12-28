@@ -13,7 +13,7 @@ import { copyTextSafe } from './ui/paper.ts';
 import {
   bindFastTapBounce, readOnboardingDismissed, markOnboardingDismissed,
   bindRovingGridKeys,
-  handleTablistKeydown,
+  handleTablistKeydown, readingPlace, resumeReading,
   label,
   replace,
   visible,
@@ -64,7 +64,7 @@ export function createIslandHud(
   let parent: ReturnPanel | null = null;
   type Bookmark = {
     bot: string; tab: DrawerTabId; historyId: string; limit: number; historyTop: number;
-    job: string; expanded: boolean; tag: string; parent: ReturnPanel | null; scroll: number;
+    job: string; expanded: boolean; tag: string; parent: ReturnPanel | null; place: ReturnType<typeof readingPlace>; manual?: boolean;
     lens: string | null; boundary: string | null; story?: string; person: string | null;
   };
   let origin: Bookmark | null = null;
@@ -526,9 +526,11 @@ export function createIslandHud(
       (opener?.isConnected && opener.offsetWidth && !opener.closest('[inert]') ? opener : fallback).focus({ preventScroll: true });
     }
   }
+  let lastDay: { period: string; date: string | null; id?: string } | undefined;
   function setMode(next: IslandViewMode, focusPerson: string | null = null) {
     if (!dockModes(rules).some(def => def.id === next && def.enabled)) return;
     chronicle.close(false);
+    if (mode === 'lineage' && next === 'lens') lastDay = { period: page.period, date: page.date, id: page.current?.id };
     person = tag = boundary = previewTag = origin = null;
     choosing = false;
     book = [];
@@ -543,7 +545,8 @@ export function createIslandHud(
     if (mode === 'lineage') {
       person = focusPerson;
       book = stories(s, person);
-      updateLine(undefined, null, null, false);
+      const back = focusPerson ? undefined : lastDay;
+      updateLine(back?.period, back?.date, back?.id, false);
     }
     switchPanel(mode === 'lineage' && page.current ? 'card' : null, false, false);
     if (mode === 'lens') renderLens();
@@ -670,9 +673,10 @@ export function createIslandHud(
     limit = saved.limit;
     historyTop = saved.historyTop;
     expandedTags = saved.expanded;
+    manual = saved.manual;
     renderDrawer();
-    el(`#pane-${tab}`).scrollTop = saved.scroll;
-    drawer.querySelector<HTMLElement>(`[data-tag="${CSS.escape(saved.tag)}"]`)?.focus();
+    if (historyId === saved.historyId) resumeReading(el(`#pane-${tab}`), saved.place);
+    drawer.querySelector<HTMLElement>(`[data-tag="${CSS.escape(saved.tag)}"]`)?.focus({ preventScroll: true });
   }
   function clearSelection() {
     if (chronicle.close()) return;
@@ -697,6 +701,7 @@ export function createIslandHud(
     rules = navigation(s, first, readOnboardingDismissed());
     hover.hidden = true;
     if (changed) {
+      lastDay = undefined;
       query = historyId = job = '';
       waitingOnly = expandedTags = false;
       tab = 'work';
@@ -750,7 +755,7 @@ export function createIslandHud(
     w = 0,
     h = 0;
   function setHover(hit: HoverPayload | null) {
-    if (!hit || !s) {
+    if (!hit || !s || panel === 'drawer' || panel === 'roster') {
       hover.hidden = true;
       return;
     }
@@ -922,7 +927,7 @@ export function createIslandHud(
     } else if (d.tag && selected) {
       const from = {
         bot: selected.config.id, tab, job, historyId, limit, historyTop, expanded: expandedTags,
-        tag: d.tag, parent, scroll: el(`#pane-${tab}`).scrollTop,
+        tag: d.tag, parent, place: readingPlace(el(`#pane-${tab}`)), manual,
         lens: tag, boundary, story: page.current?.id, person,
       };
       setMode('lens');

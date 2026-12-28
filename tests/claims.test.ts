@@ -46,3 +46,10 @@ test('a clipped line remains labelled after stripping its date and sanitizing', 
     assert.equal(causal(b, strings('en'),true).split('class="sources"')[0]!.includes('Only part'), size > 8192);
   }
 });
+
+test('the outcome precedes optional context in both readers', () => {
+  const record = { ...base, before:'earlier', why:'reason', after:'result', botIds:[] };
+  const html = causal(record,strings('en'),true);
+  assert.ok(html.indexOf('result') < html.indexOf('earlier'));
+  assert.match(html, /<details class="context">[^]*reason/);
+});
