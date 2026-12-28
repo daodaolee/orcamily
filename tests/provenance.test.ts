@@ -754,7 +754,7 @@ if (args[0] === 'bot' && args[1] === 'list') {
 } else if (args[0] === 'bot' && args[1] === 'item') {
   const epoch = Number(fs.readFileSync(counterPath, 'utf8'));
   const botName = args[args.indexOf('--bot') + 1];
-  const items = botName === 'Atlas' && epoch >= 2
+  const items = botName === 'uuid-hub' && epoch >= 2
     ? Array.from({ length: 8 }, (_, i) => ({
         number: i + 1,
         title: 'Task ' + (i + 1),
@@ -1057,7 +1057,7 @@ test('permission-release rules downgrade from fake handoff transfers to decision
 
   const realExecutedHandoff: RawLineageHandoff = {
     ...zhPolicyRelease,
-    id: 'lineage-real-transfer',
+    id: 'lineage-real-transfer', toBotId: 'bot-eng',
     title: '放行并正式移交独立组件仓由 Forge 接管',
     summary: '完成构建流水线验证后正式移交独立仓库给 Forge 维护。',
     after: 'Forge 接管全部代码仓与自动化测试（Item #88）。',

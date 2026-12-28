@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "orcamily",
   "name": "Orcamily",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "3D Low-poly Orca island plugin for inspecting your Orca bots, capability boundaries, and verifiable causal provenance / 3D Low-poly 小岛：检视 Orca Bot 岛民的真实活计、能力透镜边界与可核验因果溯源链。",
   "engines": {
     "orca": ">=1.4.291"

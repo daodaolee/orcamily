@@ -1,3 +1,4 @@
+import { focusTask } from './worker/navigation.ts';
 import { spawn } from 'node:child_process';
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker';
 import { READABLE_LIMIT, redactSecrets, type IslandSnapshot } from './protocol.ts';
@@ -224,6 +225,13 @@ export default function activate(orca: OrcaWorkerApi): void {
     const snap = await getSnapshot(force, mode);
     if (langChanged && mode === 'live') await updateStatusBar(orca, snap);
     return toStrictJson(snap);
+  });
+
+  orca.panels.handle('island.navigate', async (input) => {
+    if (isMockHost || process.env.ORCAMILY_DISABLE_CLI === '1') {
+      return { ok: false, reason: 'unavailable' } as const;
+    }
+    return toStrictJson(await focusTask(lastSnapshotByMode.live, input));
   });
 
   orca.panels.handle('island.copy', async (input) => {

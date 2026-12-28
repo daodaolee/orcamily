@@ -149,7 +149,9 @@ See [`SECURITY.md`](./SECURITY.md) for the full threat model and responsible dis
 
 - **5 Resident Archetypes:** Maps bots cleanly into `engineering`, `content`, `media`, `ops`, and `general` districts and courtyards.
 - **Honest Diegetic Status:** Reflects live `working`, `attention`, `scheduled`, and `idle` states alongside `confirmed | partial | unavailable` signal quality — never fabricates activity.
-- **Waiting mail** opens the roster at the items that need attention. Pick a question to visit its resident. Back returns to the same list.
+- **Waiting mail** opens the roster. Choose a task marked **Open chat** to visit its Bot conversation, or choose the resident to read the field book. Back restores the original letter.
+- **Work** offers **Workspace** for one active local worker binding. The local Orca CLI can focus a terminal pane or request the workspace for a structured worker. If the task chat is missing, the panel identifies a Home fallback. If navigation fails, details stay available. No message or task is started.
+- **Doorplate** shows skills, landmarks and related stories. Expand **Maintenance** to find paths and command templates.
 - **Lens** previews a skill on hover or focus. Select it to keep matching residents and buildings highlighted. Select it again to clear.
 - **Lineage** follows the month's active days. Choose a date, a bookmark and an entry. Tap the paper glider to replay a recorded handoff. Text mentions use a speech mark. Expand sources to check the local evidence.
 - **Lightweight Packaging:** Out-of-tree toolchain cache (`scripts/toolchain.mjs`) keeps the plugin directory free of `node_modules` symlinks and strictly under Orca's `< 1 MiB` per-file and `< 50 MiB` total package limits.
@@ -199,7 +201,7 @@ Orcamily is developed and stewarded with AI coding agents governed by [`AGENTS.m
 - [`ASSETS-LICENSE.md`](./ASSETS-LICENSE.md) — Dual-license provenance matrix, Tencent Hunyuan Community License caveats, and MIT GLB replacement guide
 - [`SECURITY.md`](./SECURITY.md) — Read-only architecture, secret redaction guarantees, and vulnerability disclosure
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) & [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — Development setup, invariants, contribution workflow, and community standards
-- [`CHANGELOG.md`](./CHANGELOG.md) — Release history from `v0.1.0` through `v1.0.0`
+- [`CHANGELOG.md`](./CHANGELOG.md) — Release history from `v0.1.0` through `v1.1.0`
 
 ---
 

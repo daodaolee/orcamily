@@ -12,8 +12,11 @@ Last Updated: `2026-12-28`
 | --- | --- | --- | --- |
 | 1 | 小改动 | 已交付 | [Phase 1.6 安装完整官方 piton、登记本地技能与路径规则](tasks/1.md) |
 | 2 | 小改动 | 已交付 | [v1.0.1 修复超 256 KiB 真实头像静默丢弃与中英文混排标签](tasks/2.md) |
+| 3 | 新功能 | 已交付 | [岛上任务直达导航与证据阅读（v1.1.0，含三轮独立评审闭环）](tasks/3.md) |
 
 ---
+
+Delivered `v1.1.0` · [Task 3 record](tasks/3.md) & [OpenSpec delta](../openspec/changes/local-island-navigation/spec.md) · Three-round clean-context independent review closed `R1`–`R6` & `N1`–`N3` (`PASS_READY_FOR_OWNER_L3`), owner post-review waiver recorded honestly for historical `F7`/`F12` pre-implementation gap (`2026-12-28`). No capability change.
 
 ## 2. Current Verified Baseline (`v0.9.1` + Phase 1.6 Governance)
 

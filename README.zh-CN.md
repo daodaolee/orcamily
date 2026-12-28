@@ -148,7 +148,9 @@ Orcamily 面向私有本地工作区设计，坚持零外发与最小权限原�
 
 - **五大居民原型：** 自动将 Bot 映射至 `engineering`、`content`、`media`、`ops`、`general` 对应分区与院落。
 - **诚实 Diegetic 状态语法：** 如实呈现 `working`、`attention`、`scheduled`、`idle` 四态与 `confirmed | partial | unavailable` 信号质量，绝不伪造活跃数据。
-- **待处理**　点右上角信封，按岛民查看需要你决定的事。点具体问题可拜访岛民，返回时保留名单筛选。
+- **待处理**　点信封，再点标有「去会话」的任务，打开对应的 Bot 会话。点岛民名字只看手册，返回时保留原来的信件和滚动位置。
+- **手头**　「去工作区」仅在任务有唯一活跃的本地 Worker 绑定时出现。终端可聚焦到窗格，结构化 Worker 只能请求显示工作区。跳转依赖本机 Orca CLI。原会话缺失时会提示转到主会话，无法确认目标时仍可在手册查看详情。不会发送消息或启动任务。
+- **门牌**　查看本领、地标和相关脉络。路径与命令在折叠的「维护工具」中。
 - **透镜**　悬停或聚焦本领可预览。点选后，对应的岛民与建筑持续高亮。再点一次即可清除。
 - **脉络**　沿当月的踏脚石选日期，用书签区分交接、提及和往事。同一天有多条记录时，点条数直接选。点纸飞机可重温有据可查的交接，文字提及以对话标记呈现。展开出处可核对本地来源。
 - **轻量构建与打包约束：** 通过进程外工具链缓存（`scripts/toolchain.mjs`）保持插件根目录无 `node_modules` 软链，自动强制执行 Orca 单文件 `< 1 MiB` 与总包 `< 50 MiB` 上限。
@@ -198,7 +200,7 @@ Orcamily 采用人机协同维护模式，AI 编码 Agent 严格受 [`AGENTS.md`
 - [`ASSETS-LICENSE.md`](./ASSETS-LICENSE.md) — 双协议资产溯源矩阵、Tencent Hunyuan Community License 限制说明及 MIT 角色模型替换指南
 - [`SECURITY.md`](./SECURITY.md) — 本地只读架构、密钥脱敏保障与安全漏洞披露
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) 与 [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — 本地开发、硬性约束、贡献流程与社区行为准则
-- [`CHANGELOG.md`](./CHANGELOG.md) — `v0.1.0` 至 `v1.0.0` 版本演进记录
+- [`CHANGELOG.md`](./CHANGELOG.md) — `v0.1.0` 至 `v1.1.0` 版本演进记录
 
 ---
 

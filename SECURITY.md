@@ -19,6 +19,7 @@ Orcamily does not request write capabilities, shell-execution permissions, or ne
 
 - Orcamily **never writes to, overwrites, or deletes** `~/.orca/bots/*/SOUL.md`, `MEMORY.md`, `AGENTS.md`, `CLAUDE.md`, `bot.json`, or any user Git repository files.
 - The only configuration file intended for user-controlled customization is `~/.orca/orcamily.json`, which is created or updated only with explicit user approval.
+- Task focus actions (`island.navigate`) invoke the local Orca CLI strictly via fixed argument arrays (`execFile`, `shell: false`, `--environment local`, `3800ms` timeout) to focus a verified local Bot chat, terminal pane, or structured-Worker workspace matching render-time `expectedItemUid` / `expectedDispatchId` bindings — never executing arbitrary shell input, starting tasks, or sending messages.
 
 Local item previews use redacted titles, questions, decision prompts and descriptions. The field book can expose up to 8,192 code points per collected text field. Truncated fields are marked. It does not fetch item conversations or attachments. A source line without a matching quote or anchor is identified separately from verified text.
 
@@ -52,7 +53,7 @@ Before any text excerpt, milestone title, provenance node, lineage bridge, or wo
 
 | Version | Security Updates |
 | --- | --- |
-| `0.x` (latest `main`) | Supported |
+| `1.x` (latest `main`) | Supported |
 
 ---
 

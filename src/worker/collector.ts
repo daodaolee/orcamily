@@ -1,3 +1,4 @@
+import { itemBinding, resolveOrcaExecutable } from './navigation.ts';
 import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -1347,6 +1348,7 @@ export async function buildOrReuseDiskDigest(
     lineNo: number;
     snippet: string;
     rawLine: string;
+    clipped?: boolean;
     relation: 'handoff' | 'collab';
   }> = [];
 
@@ -1369,6 +1371,7 @@ export async function buildOrReuseDiskDigest(
         lineNo: m.lineNo,
         snippet: m.snippet,
         rawLine: m.rawLine,
+        clipped: m.clipped,
         relation: m.relation,
       });
     }
@@ -1594,7 +1597,7 @@ export interface CliLiveBundle {
   partialErrors: string[];
   failedBotItemQueries: Set<string>;
   botsMeta: Map<string, { paused: boolean; chatCount: number }>;
-  itemsByBotName: Map<string, LiveWorkItem[]>;
+  itemsByBotId: Map<string, LiveWorkItem[]>;
   automationsByBotOrId: Array<{
     id: string;
     name: string;
@@ -1614,11 +1617,6 @@ export function clearCliLiveCache(): void {
   cachedCliBundle = null;
 }
 
-function resolveOrcaExecutable(): string {
-  if (process.env.ORCA_CLI_COMMAND) return process.env.ORCA_CLI_COMMAND;
-  return '/Applications/Orca.app/Contents/Resources/bin/orca';
-}
-
 const defaultCliRunner: CliExecRunner = async (cmd, args, opts) => {
   return execFileAsync(cmd, args, opts);
 };
@@ -1636,7 +1634,7 @@ async function probeOrcaCliLive(
 
   const orcaBin = resolveOrcaExecutable();
   const botsMeta = new Map<string, { paused: boolean; chatCount: number }>();
-  const itemsByBotName = new Map<string, LiveWorkItem[]>();
+  const itemsByBotId = new Map<string, LiveWorkItem[]>();
   const automationsByBotOrId: CliLiveBundle['automationsByBotOrId'] = [];
   const partialErrors: string[] = [];
   const failedBotItemQueries = new Set<string>();
@@ -1693,11 +1691,12 @@ async function probeOrcaCliLive(
         try {
           const itemRes = await runner(
             orcaBin,
-            ['bot', 'item', 'list', '--bot', bot.name, '--limit', '100', '--json'],
+            ['bot', 'item', 'list', '--bot', bot.orcaBotId, '--limit', '100', '--environment', 'local', '--json'],
             { timeout: 3000 }
           );
           const itemJson = JSON.parse(itemRes.stdout);
           const rawItems = itemJson?.result?.items;
+          if (itemJson?.result?.botId && itemJson.result.botId !== bot.orcaBotId) throw new Error('Bot mismatch');
           if (!Array.isArray(rawItems)) throw new Error('Missing item list');
           if (itemJson.result.nextCursor || itemJson.result.cursor || itemJson.result.hasMore) {
             partialErrors.push(`${bot.name} · Partial item list / 事项未读全`);
@@ -1706,7 +1705,7 @@ async function probeOrcaCliLive(
           const parsedItems: LiveWorkItem[] = rawItems
             .filter((it: Record<string, unknown>) => {
               const st = String(it.status ?? 'open').toLowerCase();
-              return st !== 'closed' && st !== 'done' && st !== 'cancelled' && st !== 'archived';
+              return st !== 'closed' && st !== 'done' && st !== 'canceled' && st !== 'cancelled' && st !== 'archived';
             })
             .map((it: Record<string, unknown>) => {
               const links = Array.isArray(it.links)
@@ -1723,6 +1722,7 @@ async function probeOrcaCliLive(
               const choices = typeof q === 'object' && Array.isArray(q?.decisions)
                 ? q.decisions.map(choice => readText(choice?.question)).filter(Boolean) : [];
               return {
+                ...itemBinding(it),
                 number: Number(it.number ?? 0),
                 decision: readText(choices.join('\n')),
                 question: typeof q === 'string' ? readText(q) : readText(q?.text) ?? readText(q?.gist),
@@ -1737,7 +1737,7 @@ async function probeOrcaCliLive(
                 workerAgent: activeLink?.agent ? redactSecrets(String(activeLink.agent)) : undefined,
               };
             });
-          itemsByBotName.set(bot.name, parsedItems);
+          itemsByBotId.set(bot.id, parsedItems);
         } catch {
           failedBotItemQueries.add(bot.id);
           partialErrors.push(`${bot.name} 事项列表探测未响应`);
@@ -1750,7 +1750,7 @@ async function probeOrcaCliLive(
       partialErrors,
       failedBotItemQueries,
       botsMeta,
-      itemsByBotName,
+      itemsByBotId,
       automationsByBotOrId,
     };
     if (!usingCustomRunner) {
@@ -1763,7 +1763,7 @@ async function probeOrcaCliLive(
       partialErrors: ['Orca CLI 实时状态采集不可用'],
       failedBotItemQueries,
       botsMeta,
-      itemsByBotName,
+      itemsByBotId,
       automationsByBotOrId,
     };
   }
@@ -2373,7 +2373,7 @@ export async function collectIslandSnapshot(
           partialErrors: [],
           failedBotItemQueries: new Set(),
           botsMeta: new Map(),
-          itemsByBotName: new Map(),
+          itemsByBotId: new Map(),
           automationsByBotOrId: [],
         }),
     enableGit
@@ -2657,7 +2657,7 @@ export async function collectIslandSnapshot(
   const botSnapshots: BotRuntimeSnapshot[] = bots.map((bot) => {
     const meta = cliBundle.botsMeta.get(bot.orcaBotId);
     const paused = meta?.paused ?? false;
-    const allOpenItems = [...(cliBundle.itemsByBotName.get(bot.name) ?? [])];
+    const allOpenItems = [...(cliBundle.itemsByBotId.get(bot.id) ?? [])];
     const botAutos = autosByBotId.get(bot.id) ?? [];
     const botWorkspaces = workspacesByBotId.get(bot.id) ?? [];
     const matchedAgents = agentsByBotId.get(bot.id) ?? [];

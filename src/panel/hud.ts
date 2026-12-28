@@ -1,3 +1,4 @@
+import { taskFocus } from './ui/taskFocus.ts';
 import { stories, bookPage, type Section } from './ui/stories.ts';
 import { art, skillArt } from './ui/relief.ts';
 import { redactSecrets, type IslandSnapshot, type BotSnapshot } from '../protocol.ts';
@@ -10,9 +11,9 @@ import { ICONS as I } from './icons.ts';
 import { navigation, residentState } from './hudModel.ts';
 import { copyTextSafe } from './ui/paper.ts';
 import {
-  bindFastTapBounce,
+  bindFastTapBounce, readOnboardingDismissed, markOnboardingDismissed,
   bindRovingGridKeys,
-  handleTablistKeydown,
+  handleTablistKeydown, readingPlace, resumeReading,
   label,
   replace,
   visible,
@@ -34,7 +35,7 @@ const tabs = ['work', 'territory', 'provenance', 'greet'] as const;
 
 export type DrawerTabId = (typeof tabs)[number];
 type Panel = 'roster' | 'guide' | 'drawer' | 'card';
-const ONBOARDING_DISMISSED_KEY = 'orcamily.onboardingDismissed.v1';
+
 const PAGE = 14;
 
 export function createIslandHud(
@@ -63,7 +64,7 @@ export function createIslandHud(
   let parent: ReturnPanel | null = null;
   type Bookmark = {
     bot: string; tab: DrawerTabId; historyId: string; limit: number; historyTop: number;
-    job: string; expanded: boolean; tag: string; parent: ReturnPanel | null; scroll: number;
+    job: string; expanded: boolean; tag: string; parent: ReturnPanel | null; place: ReturnType<typeof readingPlace>; manual?: boolean;
     lens: string | null; boundary: string | null; story?: string; person: string | null;
   };
   let origin: Bookmark | null = null;
@@ -93,24 +94,6 @@ export function createIslandHud(
   const cards = () => s.boundaryCards.filter((c) => c.tag === tag);
   const islandName = () =>
     rules.canReturn ? t('demo') : (s?.sourceMode === 'custom' && s.islandName?.trim()) || 'Orcamily';
-
-  const readOnboardingDismissed = (): boolean => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('onboarding') === '1') return false;
-      if (params.get('onboarding') === '0') return true;
-      return window.localStorage?.getItem(ONBOARDING_DISMISSED_KEY) === '1';
-    } catch {
-      return false;
-    }
-  };
-  const markOnboardingDismissed = () => {
-    try {
-      window.localStorage?.setItem(ONBOARDING_DISMISSED_KEY, '1');
-    } catch {
-      // ignore
-    }
-  };
 
   const layer = document.createElement('div');
   layer.className = 'hud-root';
@@ -329,7 +312,7 @@ export function createIslandHud(
     const matches = (b: BotSnapshot) =>
       [b.config.name, ...b.config.aliases].some(name => name.toLowerCase().includes(query.trim().toLowerCase()));
     const rows = waitingOnly
-      ? post.rows.filter(r => matches(r.bot)).map(r => letters(r.bot, r.tasks, ui)).join('')
+      ? post.rows.filter(r => matches(r.bot)).map(r => letters(r.bot, r.tasks, ui, rules.canReturn)).join('')
       : s.bots.filter(matches).map(b => `<button class="resident-row" data-bot="${esc(b.config.id)}">
         ${avatar(b)}<span>${esc(b.config.name)}</span>${stateLabel(b, s, ui)}${I.right}</button>`).join('');
     const warning = post.uncertain ? `<p class="notice">${t(s.signalQuality === 'partial' ? 'partial' : 'unavailable')}${s.lastConfirmedAt ? ' · ' + t('last') + ' ' + ui.time(s.lastConfirmedAt) : ''}</p>` : '';
@@ -543,9 +526,11 @@ export function createIslandHud(
       (opener?.isConnected && opener.offsetWidth && !opener.closest('[inert]') ? opener : fallback).focus({ preventScroll: true });
     }
   }
+  let lastDay: { period: string; date: string | null; id?: string } | undefined;
   function setMode(next: IslandViewMode, focusPerson: string | null = null) {
     if (!dockModes(rules).some(def => def.id === next && def.enabled)) return;
     chronicle.close(false);
+    if (mode === 'lineage' && next === 'lens') lastDay = { period: page.period, date: page.date, id: page.current?.id };
     person = tag = boundary = previewTag = origin = null;
     choosing = false;
     book = [];
@@ -560,7 +545,8 @@ export function createIslandHud(
     if (mode === 'lineage') {
       person = focusPerson;
       book = stories(s, person);
-      updateLine(undefined, null, null, false);
+      const back = focusPerson ? undefined : lastDay;
+      updateLine(back?.period, back?.date, back?.id, false);
     }
     switchPanel(mode === 'lineage' && page.current ? 'card' : null, false, false);
     if (mode === 'lens') renderLens();
@@ -687,9 +673,10 @@ export function createIslandHud(
     limit = saved.limit;
     historyTop = saved.historyTop;
     expandedTags = saved.expanded;
+    manual = saved.manual;
     renderDrawer();
-    el(`#pane-${tab}`).scrollTop = saved.scroll;
-    drawer.querySelector<HTMLElement>(`[data-tag="${CSS.escape(saved.tag)}"]`)?.focus();
+    if (historyId === saved.historyId) resumeReading(el(`#pane-${tab}`), saved.place);
+    drawer.querySelector<HTMLElement>(`[data-tag="${CSS.escape(saved.tag)}"]`)?.focus({ preventScroll: true });
   }
   function clearSelection() {
     if (chronicle.close()) return;
@@ -714,6 +701,7 @@ export function createIslandHud(
     rules = navigation(s, first, readOnboardingDismissed());
     hover.hidden = true;
     if (changed) {
+      lastDay = undefined;
       query = historyId = job = '';
       waitingOnly = expandedTags = false;
       tab = 'work';
@@ -767,7 +755,7 @@ export function createIslandHud(
     w = 0,
     h = 0;
   function setHover(hit: HoverPayload | null) {
-    if (!hit || !s) {
+    if (!hit || !s || panel === 'drawer' || panel === 'roster') {
       hover.hidden = true;
       return;
     }
@@ -821,6 +809,7 @@ export function createIslandHud(
       if (name === 'pointercancel' || !(event.target as Element | null)?.closest?.('button,summary')) downAt = 0;
     });
   }
+  const focusTask = taskFocus(el('#toast'), announce, t);
   const copying = new WeakMap<HTMLElement, number>();
   async function copy(btn: HTMLElement) {
     const attempt = (copying.get(btn) || 0) + 1;
@@ -850,6 +839,7 @@ export function createIslandHud(
     const btn = (ev.target as HTMLElement).closest('button');
     if (!btn || btn.getAttribute('aria-disabled') === 'true') return;
     const d = btn.dataset;
+    if (d.focus && !rules.canReturn) void focusTask(btn);
     if (d.copy) return void copy(btn);
     if (btn === sound) {
       audio.toggleMute();
@@ -937,7 +927,7 @@ export function createIslandHud(
     } else if (d.tag && selected) {
       const from = {
         bot: selected.config.id, tab, job, historyId, limit, historyTop, expanded: expandedTags,
-        tag: d.tag, parent, scroll: el(`#pane-${tab}`).scrollTop,
+        tag: d.tag, parent, place: readingPlace(el(`#pane-${tab}`)), manual,
         lens: tag, boundary, story: page.current?.id, person,
       };
       setMode('lens');
