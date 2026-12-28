@@ -189,6 +189,8 @@ export function needsAttention(state?: string) {
 }
 
 export interface LiveWorkItem {
+  uid?: string;
+  dispatch?: string;
   decision?: string;
   question?: string;
   description?: string;
@@ -344,6 +346,10 @@ declare module 'orca' {
     'island.snapshot': {
       input: { forceRefresh?: boolean; mode?: 'live' | 'demo'; lang?: 'zh' | 'en' };
       output: IslandSnapshot;
+    };
+    'island.navigate': {
+      input: { resident: string; number: number; target: 'chat' | 'worker' };
+      output: 'chat' | 'home' | 'terminal' | 'workspace' | 'unavailable';
     };
     'island.copy': {
       input: { text: string };

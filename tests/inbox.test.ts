@@ -60,7 +60,7 @@ test('short previews leave Markdown in the redacted source and expose only read 
   const item = work(bot, safe, strings('zh'));
   assert.match(item, /Original `note`/);
   assert.match(item, /&lt;dialog&gt;/);
-  assert.match(item, /orca bot item show 33/);
+  assert.doesNotMatch(item, /orca bot item show|data-focus=/);
   assert.doesNotMatch(item, /Secret123456|<dialog>/);
   safe.sourceMode = 'demo';
   assert.doesNotMatch(work(bot, safe, strings('zh')), /orca bot item/);

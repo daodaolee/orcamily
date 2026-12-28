@@ -135,3 +135,22 @@ export function handleTablistKeydown(ev: KeyboardEvent): void {
   list[next].focus();
   list[next].click();
 }
+
+const ONBOARDING_DISMISSED_KEY = 'orcamily.onboardingDismissed.v1';
+export const readOnboardingDismissed = (): boolean => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('onboarding') === '1') return false;
+      if (params.get('onboarding') === '0') return true;
+      return window.localStorage?.getItem(ONBOARDING_DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  };
+export const markOnboardingDismissed = () => {
+    try {
+      window.localStorage?.setItem(ONBOARDING_DISMISSED_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };

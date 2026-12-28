@@ -276,6 +276,8 @@ test('Orcamily worker serves custom & demo snapshots, enforces exact workspace/a
     assert.equal(writerBot?.automations.length, 0);
 
     // Verify Demo mode request returns neutral 5-bot demo island without clobbering live state
+    const navigation = await worker.request('island.navigate', { resident: 'absent', number: 1, target: 'chat' });
+    assert.equal(navigation, 'unavailable');
     const demoSnap = await worker.request('island.snapshot', { mode: 'demo' });
     assertStrictJsonValue(demoSnap, 'island.snapshot(demo)');
     assert.equal(demoSnap.sourceMode, 'demo');

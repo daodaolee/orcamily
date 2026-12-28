@@ -754,7 +754,7 @@ if (args[0] === 'bot' && args[1] === 'list') {
 } else if (args[0] === 'bot' && args[1] === 'item') {
   const epoch = Number(fs.readFileSync(counterPath, 'utf8'));
   const botName = args[args.indexOf('--bot') + 1];
-  const items = botName === 'Atlas' && epoch >= 2
+  const items = botName === 'uuid-hub' && epoch >= 2
     ? Array.from({ length: 8 }, (_, i) => ({
         number: i + 1,
         title: 'Task ' + (i + 1),

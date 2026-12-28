@@ -83,12 +83,26 @@ function preview(text: string) {
     .replace(/^\s*(?:#{1,6}|[-*])\s+/gm, '').replace(/\s+/g, ' ').trim());
 }
 
-export function letters(b: BotSnapshot, tasks: Job[], ui: Strings) {
+function route(b: BotSnapshot, it: LiveWorkItem, target = 'chat') {
+  return `data-focus="${target}" data-resident="${esc(b.config.id)}" data-number="${it.number}"`;
+}
+
+function destinations(b: BotSnapshot, it: LiveWorkItem, {t}: Strings) {
+  const chat = `<button ${route(b,it)}>${art.chat}${t('taskChat')}${I.arrow}</button>`;
+  const worker = it.dispatch ? `<button ${route(b,it,'worker')}>${art.hammer}${t('taskWorker')}</button>` : '';
+  return `<div class="item-entry">${chat}${worker}</div>`;
+}
+
+export function letters(b: BotSnapshot, tasks: Job[], ui: Strings, demo = false) {
   const id = esc(b.config.id);
   return `<section class="letters"><button class="sender" data-bot="${id}">${avatar(b)}<strong>${esc(b.config.name)}</strong>${I.right}</button>
-    ${tasks.map(job => `<button class="letter" data-job="${esc(job.id)}" data-bot="${id}">
+    ${tasks.map(job => {
+      const open = !demo && job.item?.uid;
+      const jump = open ? route(b, job.item!) : '';
+      const end = open ? `<small class="to-chat">${art.chat}${ui.t('taskChat')}</small>` : I.right;
+      return `<button class="letter" data-job="${esc(job.id)}" data-bot="${id}" ${jump}>
     <span><small>${esc([number(job), status(job.state, ui)].filter(Boolean).join(' · '))}</small>
-    <strong>${preview(job.title)}</strong>${question(job) ? `<span class="clamp">${preview(question(job)!)}</span>` : ''}</span>${I.right}</button>`).join('')}</section>`;
+    <strong>${preview(job.title)}</strong>${question(job) ? `<span class="clamp">${preview(question(job)!)}</span>` : ''}</span>${end}</button>`; }).join('')}</section>`;
 }
 
 export function work(b: BotSnapshot, s: IslandSnapshot, ui: Strings, chosen = '') {
@@ -106,14 +120,13 @@ export function work(b: BotSnapshot, s: IslandSnapshot, ui: Strings, chosen = ''
     const meta = [status(job.state, ui), number(job), it && time(it.updatedAt)].filter(Boolean).join(' · ');
     const info = question(job);
     const extra = [...new Set([it?.question, it?.description])].filter((v): v is string => !!v && v !== info);
-    const canShow = it && Number.isSafeInteger(it.number) && it.number > 0 && s.sourceMode !== 'demo';
+    const canShow = it?.uid && Number.isSafeInteger(it.number) && it.number > 0 && s.sourceMode !== 'demo';
     return `<article class="task${urgent ? ' urgent' : ''}" data-task="${esc(job.id)}" tabindex="-1">
       <small>${urgent ? art.post : ''}${esc(meta)}</small><strong>${esc(job.title)}</strong>
       ${info ? readable(info, ui, 120) : urgent && it ? `<small>${t('unknownReason')}</small>` : ''}
       ${extra.length ? `<details><summary>${t('itemDetail')}</summary>${extra.map(v => readable(v,ui)).join('')}</details>` : ''}
       ${job.extra && job.extra !== job.title ? `<small>${esc(job.extra)}</small>` : ''}
-      ${canShow ? `<div class="item-entry"><small>${t('itemPlace')} · #${it.number}</small>${copyButton(t('checkItem'), 'orca bot item show ' + it.number)}</div>` :
-        !it && urgent && s.sourceMode !== 'demo' ? `<small>${t('openWorker')}</small>` : ''}</article>`;
+      ${canShow ? destinations(b, it, ui) : ''}</article>`;
   }
   const ordered = chosen ? [...waiting].sort((a,b) => Number(b.id === chosen) - Number(a.id === chosen)) : waiting;
   return (unknown ? `<small class="notice">${t(signal === 'partial' ? 'partial' : 'unavailable')}</small>` : '') +
@@ -153,5 +166,6 @@ export function doorplate(b: BotSnapshot, s: IslandSnapshot, ui: Strings) {
     `<div class="address"><code>${esc(a.label)}</code>${copyButton(t(`${a.kind}Copy`), a.text)}</div>`).join('');
   const place = [...new Set([c.districtLabel || c.courtyardName, c.propLabel].filter(Boolean))].join(' · ');
   return `<h3>${art.tower}${esc(place || c.name)}</h3>${b.soulTagline ? readable(b.soulTagline, ui, 72) : ''}
-    ${related.length ? `<button class="primary" data-jump>${art.plane}<span>${t('connections')}</span>${I.right}</button>` : ''}${rows}`;
+    ${related.length ? `<button class="primary" data-jump>${art.plane}<span>${t('connections')}</span>${I.right}</button>` : ''}
+    ${rows ? `<details class="tools"><summary>${art.hammer}${t('tools')}</summary>${rows}</details>` : ''}`;
 }
