@@ -61,7 +61,7 @@ npm run build                                    # esbuild bundle + <1 MiB per-f
 node scripts/check-privacy.mjs                   # PRIVACY_HITS=0 + zero-network dist/ panel check
 node scripts/audit-harness.mjs                   # skills manifest, M5 expiry, piton kit, zero .pyc & capability lock
 node scripts/check-readability.mjs --all         # C6 <=300 lines / <=40 fn lines / <=3 nesting across repo & M5 baselines
-PYTHONDONTWRITEBYTECODE=1 python3 -B piton/scripts/check_small_change.py . # self-contained piton record check
+PYTHONDONTWRITEBYTECODE=1 python3 -B piton/scripts/piton.py check . --base origin/main # piton v0.5.0 records + diff gate
 # Optional when Orca CLI is installed locally:
 orca plugin validate . --json && orca plugin test . --json && orca plugin check . --json && orca plugin inspect . --json
 ```

@@ -6,7 +6,12 @@ import { fileURLToPath } from 'node:url';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ALLOWED_CAPABILITIES = ['storage:own', 'workspace:read', 'agent:read', 'automation:read'];
 const PITON_SCRIPTS = [
+  'piton/scripts/piton.py',
+  'piton/scripts/install.py',
+  'piton/scripts/diff_gate.py',
   'piton/scripts/record_io.py',
+  'piton/scripts/messages.py',
+  'piton/scripts/messages.en.json',
   'piton/scripts/check_small_change.py',
   'piton/scripts/check_feature_records.py',
   'piton/scripts/check_hotfix_records.py',
