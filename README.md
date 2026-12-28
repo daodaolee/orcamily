@@ -201,7 +201,7 @@ Orcamily is developed and stewarded with AI coding agents governed by [`AGENTS.m
 - [`ASSETS-LICENSE.md`](./ASSETS-LICENSE.md) — Dual-license provenance matrix, Tencent Hunyuan Community License caveats, and MIT GLB replacement guide
 - [`SECURITY.md`](./SECURITY.md) — Read-only architecture, secret redaction guarantees, and vulnerability disclosure
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) & [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — Development setup, invariants, contribution workflow, and community standards
-- [`CHANGELOG.md`](./CHANGELOG.md) — Release history from `v0.1.0` through `v1.0.0`
+- [`CHANGELOG.md`](./CHANGELOG.md) — Release history from `v0.1.0` through `v1.1.0`
 
 ---
 

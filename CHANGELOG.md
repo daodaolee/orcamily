@@ -10,6 +10,21 @@ All notable changes to this project are documented in this file. The format foll
 
 ---
 
+## [1.1.0] - 2026-12-28
+
+### Added
+- **Verified Local Task Focus Navigation (`src/worker/navigation.ts`, `src/panel/ui/taskFocus.ts`, `src/panel/views.ts`, `src/protocol.ts`)**: Added `island.navigate` controls in the waiting-mail roster (**Open chat** / **去会话**) and Resident Field Book **Work** tab (**Workspace** / **去工作区** when an item has one active local worker binding). Every focus button carries render-time `expectedItemUid` (and `expectedDispatchId` for workspace bindings) verified against both the Worker snapshot cache and live local Orca CLI lookups before focusing (`R1`); terminal workers focus their exact pane, structured workers open their assigned workspace (host CLI limit), missing task chats clearly disclose a Home chat fallback when unambiguous, and stale or unconfirmed targets return zero CLI focus calls while keeping details readable in place.
+
+### Fixed
+- **Executed Transfer vs Unexecuted / Negated Claim Disambiguation (`src/worker/claims.ts`, `src/worker/provenance.ts`)**: Normalized typographic apostrophes (`hasn’t`, `won’t`), blocked clause-level Chinese future/intent markers (`将`, `拟将/拟向`, `打算`) and bare verb negations (`不交付`, `无需交付`) even when non-adjacently paired with `正式`, blocked English unexecuted/failure/cancellation/denial predicates (`yet to`, `failed`, `canceled`/`cancelled`, `denied`/`refused`/`rejected`/`declined`), enforced symmetric single- and multi-character resident transfer direction across active, prepositional, and passive clauses, and preserved noun-artifact deliveries (`项目计划书`, `plan document`, `pending draft`), completed disposal `将...了` transfers, and compound passive receipts (`R2`, `R3`, `N1`).
+- **Semicolon Roster Scope & Bilingual Action-Mention Recovery (`src/worker/claims.ts`, `src/worker/provenance.ts`)**: Maintained roster exclusion scope across semicolon-delimited bot lists while recovering trailing or standalone action mentions across sentence breaks and Chinese/English request or maintenance verbs (`请 ... 更新 bot 名单`, `Ask ... to update the bot list.`) (`R4`, `N2`).
+- **Compact `320×640` / `320×680` Lineage First-Screen Budget & Concise Activity Summaries (`src/panel/styles.css`, `src/panel/views.ts`)**: Tuned `<= 700px` narrow Lineage card vertical spacing so single-line outcomes and the Source summary row remain 100% visible on first paint without horizontal overflow (`R6`), guarded absent host bridges gracefully, and archived all three clean-context independent review rounds under `piton/tasks/3/` (`R5`, `N3`).
+
+### Security
+- **Fixed-Argument Local CLI Focus Boundary (`SECURITY.md`, `src/worker/navigation.ts`)**: Documented that `island.navigate` invokes the local Orca CLI solely via fixed argument arrays (`execFile`, `shell: false`, `--environment local`, `3800ms` timeout, `2 MiB` buffer cap) for verified local session/workspace focus, rejecting option-flag injection and never executing arbitrary shell input, starting tasks, or sending messages within the existing four read-only plugin capabilities.
+
+---
+
 ## [1.0.1] - 2026-12-28
 
 ### Fixed
