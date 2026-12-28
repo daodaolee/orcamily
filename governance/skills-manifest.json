@@ -44,10 +44,10 @@
       "source": "agent-skill:piton",
       "purpose": "Apply L0-L3 risk tiering, confirmation gates, M5 exception discipline, clean-context independent reviews, and self-contained record validation.",
       "appliesTo": ["piton/**", "openspec/**", "governance/**"],
-      "lastReviewed": "2026-12-27",
+      "lastReviewed": "2026-12-28",
       "reviewEveryDays": 90,
       "status": "active",
-      "notes": "Installed full official kit (v0.2.0, --lang zh --profiles nodejs,three-js,motion,web-basics) alongside canonical piton/constitution.md and vendored piton/scripts/*.py.",
+      "notes": "Installed full official kit (v0.5.0, --lang zh --profiles nodejs,three-js,motion,web-basics) alongside canonical piton/constitution.md, vendored piton/scripts/*.py, and CI --base diff gate.",
       "refreshCriteria": "Re-audit after every 10 merged PRs, upstream piton kit bump, or governance escape."
     },
     {
@@ -284,7 +284,7 @@
       "source": "scripts/audit-harness.mjs",
       "purpose": "Self-audit skills-manifest review cadences, M5 exception expiry, piton manifest hashes, zero Python bytecode, doc-path drift, capabilities, and <1 MiB dist budget.",
       "appliesTo": ["AGENTS.md", ".agents/rules/**", "piton/**", "openspec/**", "governance/**", "orca-plugin.json", "SECURITY.md", "README.md", "dist/**"],
-      "lastReviewed": "2026-12-27",
+      "lastReviewed": "2026-12-28",
       "reviewEveryDays": 60,
       "status": "active",
       "notes": "Meta-sensor keeping governance docs, .agents/rules/*.md, piton kit hashes, and skill pointers synchronized with repository reality.",

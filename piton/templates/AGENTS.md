@@ -28,12 +28,16 @@ AI 按风险定档并写一句理由；命中风险类别不得停留在小改�
 | 已有项目首次接入/评估 | `piton/flow/discovery.md`（F22、F19、F17）；`piton/paradigms/` 下 `project-overview.md`、`user-experience-profile.md`（先对齐目标、审需求合理性与进度，未对齐前不先谈实现） |
 | 新想法与需求沉淀 | `piton/flow/discovery.md`（F17–F19）；`piton/paradigms/` 下 `user-experience-profile.md`、`product-requirements.md`、`project-overview.md` |
 | 定档与确认 | `piton/flow/tiers.md`、`piton/flow/gates.md`；`tier-rationale-and-reassessment.md`、`confirmation-request-and-response.md`；新项目加 `project-intent-and-boundaries.md`，新功能加 `specification-increment.md`、`behavior-scenarios.md` |
-| 技术选型 | `piton/flow/discovery.md`（F20）；新项目加 `piton/flow/lifecycle.md`（F8）；`decision-record.md`；`piton/profiles/` 已装条目（未安装时先查套件仓 `zh/profiles/README.md`，定案后可按需 `--profiles` 补装） |
+| 技术选型 | `piton/flow/discovery.md`（F20）；新项目加 `piton/flow/lifecycle.md`（F8）；`decision-record.md`；`piton/profiles/` 已装条目（未安装时先查已装 Skill 的 `references/zh/profiles/README.md`，定案后可按需 `--profiles` 补装） |
 | 实现 | `piton/flow/lifecycle.md` 本档规则、`piton/flow/discovery.md`（F21）；`small-loop-contract.md`、`task-record.md`、`status-overview.md`、`behavior-scenarios.md` |
 | 验证、评审、交付 | `piton/flow/record.md`、`piton/flow/gates.md`；`verification-and-delivery.md`、`review-request.md`、`review-outcome-and-disposition.md` |
 | 紧急修复与事故 | `piton/flow/lifecycle.md` 紧急修复部分；`recovery-report-and-incident-tracking.md`、`confirmation-request-and-response.md` |
 
 仅在需要时加读：违反 MUST 读 `piton/paradigms/exception-register.md`；标上游编号或查孤儿项读 `piton/paradigms/identifiers-and-traceability.md`。
+
+## 轻量模式（四杠杆快车道）
+
+日常新功能与重构优先执行四个高信噪比保护点（详见 `piton/README.md`）：(1) 行为/权限/发布前一行人工确认（事后补审用 `已事后豁免`，绝不倒填）；(2) 红绿反例测试 + 真实运行/浏览器实证；(3) 独立上下文/跨模型对抗评审；(4) CI/合并前跑 `--base` 变更门禁防静默跳过。已有 `openspec/` 权威规格时，在 `specification.md` 用 `权威规格` 薄指针直链，零双录。
 
 ## 实现与评审铁律（C1 / C6 / C7 / F15）
 
@@ -50,12 +54,13 @@ AI 按风险定档并写一句理由；命中风险类别不得停留在小改�
 
 ## 常用检查命令
 
-在项目根目录运行（将 `PITON_KIT` 设为本机 `piton` 仓库或 Skill 路径）：
+将 `PITON_SCRIPTS` 设为本机 `piton` 仓库的 `tooling/` 或已安装 Skill 的 `scripts/`。优先使用统一入口 `piton.py`（`new-task` / `review-bundle` / `check`），也可按需单跑四支检查脚本：
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B "$PITON_KIT/tooling/check_small_change.py" .
-python3 -B "$PITON_KIT/tooling/check_feature_records.py" .
-python3 -B "$PITON_KIT/tooling/check_hotfix_records.py" .
-python3 -B "$PITON_KIT/tooling/check_discovery_records.py" .
+python3 -B "$PITON_SCRIPTS/piton.py" check . --base main
+python3 -B "$PITON_SCRIPTS/check_small_change.py" .
+python3 -B "$PITON_SCRIPTS/check_feature_records.py" .
+python3 -B "$PITON_SCRIPTS/check_hotfix_records.py" .
+python3 -B "$PITON_SCRIPTS/check_discovery_records.py" .
 ```
