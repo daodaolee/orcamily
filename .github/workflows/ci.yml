@@ -54,8 +54,6 @@ jobs:
           readJson('governance/skills-manifest.json');
           readJson('governance/exceptions.json');
           readJson('piton/.piton-manifest.json');
-          readJson('piton/locales/zh.json');
-          readJson('piton/scripts/messages.en.json');
 
           const manifest = readJson('orca-plugin.json');
           assert.equal(manifest.manifestVersion, 2, 'orca-plugin.json manifestVersion must be 2');
@@ -116,19 +114,11 @@ jobs:
       - name: Scan privacy, secret patterns & zero-network panel/source
         run: node scripts/check-privacy.mjs
 
-      - name: Validate piton records & scripts (zero bytecode)
-        env:
-          PYTHONDONTWRITEBYTECODE: '1'
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_BASE_REF: ${{ github.base_ref }}
-        run: |
-          python3 -B -c "import pathlib; [compile(p.read_bytes(), str(p), 'exec') for p in sorted(pathlib.Path('piton/scripts').glob('*.py'))]"
-          python3 -B piton/scripts/piton.py --help >/dev/null
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-            python3 -B piton/scripts/piton.py check . --base "origin/${GITHUB_BASE_REF}"
-          else
-            python3 -B piton/scripts/piton.py check .
-          fi
+      - name: Validate piton records & diff gate (external piton v0.6.0)
+        uses: daodaolee/piton@068cd65ca411151204f2b1d0059c7c3783bf1d2e # v0.6.0
+        with:
+          path: .
+          base: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
 
       - name: Audit self-evolving harness, M5 exceptions, doc paths & capability lock
         run: node scripts/audit-harness.mjs

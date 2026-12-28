@@ -5,7 +5,7 @@ Read [piton/constitution.md](piton/constitution.md) first when rules conflict. O
 ## Context Pointers (Open by Branch · 按分支按需展开)
 
 - **Constitution & conflict resolution (`M1–M6`, `C1–C13`)**: Open [piton/constitution.md](piton/constitution.md) when rules collide, an `M3` stop triggers, or an `M5` exception needs registration.
-- **Risk tiering (`L0–L3`), profiles & delta specs**: Open [piton/README.md](piton/README.md) and [piton/templates/delta-spec.md](piton/templates/delta-spec.md) before changing behavior, protocol, UI, or capabilities; read [piton/status.md](piton/status.md) for active tasks and milestone state.
+- **Risk tiering (`L0–L3`) & delta specs**: Open [piton/README.md](piton/README.md) and [piton/templates/delta-spec.md](piton/templates/delta-spec.md) before changing behavior, protocol, UI, or capabilities; read [piton/status.md](piton/status.md) for active tasks and milestone state.
 - **Path-scoped directory rules**: Open `.agents/rules/` (`panel-ui.md`, `worker-security.md`, `scene-blender.md`, `governance-ci.md`) when editing matching files.
 - **Glossary & 3-layer DDD boundaries**: Open [openspec/project.md](openspec/project.md) and [openspec/specs/README.md](openspec/specs/README.md) when modifying `src/protocol.ts`, domain terms, or `openspec/changes/` ([000-baseline-v09](openspec/changes/000-baseline-v09/spec.md)).
 - **UI/3D extension seams**: Open [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) and [DESIGN.md](DESIGN.md) when adding a Dock mode, Chronicle story kind, Panel card, or `IslandScenePlugin` 3D toy.
@@ -47,7 +47,7 @@ Read [piton/constitution.md](piton/constitution.md) first when rules conflict. O
 ## Hard Safety Locks (`M6` / `C8` / `C11`) & Self-Evolving Harness
 
 - **Human-locked boundaries (`稳妥档`)**: Keep `~/.orca/bots/*` strictly read-only; preserve zero outbound network in `src/` and `dist/`; lock `orca-plugin.json` to `storage:own`, `workspace:read`, `agent:read`, `automation:read`; keep `PRIVACY_HITS=0` (write `~/.orca/...` or `<home>/.orca/...`, zero personal usernames or private bot names); require human sign-off for constitutional edits (`M6`), capability changes, merges, tags, pushes, releases, and external replies.
-- **Living rules & compound harness evolution**: All rules (`AGENTS.md`, `.agents/rules/*.md`), skills, `piton/` profiles, and CI sensors are living documents revised via [governance/EVOLUTION.md](governance/EVOLUTION.md) whenever a defect escapes, a review check repeats, or a sensor misfires; amending `piton/constitution.md` or loosening hard safety, capability, or privacy locks requires human sign-off (`M6`).
+- **Living rules & compound harness evolution**: All rules (`AGENTS.md`, `.agents/rules/*.md`), skills, `piton/` guidance, and CI sensors are living documents revised via [governance/EVOLUTION.md](governance/EVOLUTION.md) whenever a defect escapes, a review check repeats, or a sensor misfires; amending `piton/constitution.md` or loosening hard safety, capability, or privacy locks requires human sign-off (`M6`).
 
 ## Completion Gate (Exhaustive · 交付硬判据)
 
@@ -61,7 +61,8 @@ npm run build                                    # esbuild bundle + <1 MiB per-f
 node scripts/check-privacy.mjs                   # PRIVACY_HITS=0 + zero-network dist/ panel check
 node scripts/audit-harness.mjs                   # skills manifest, M5 expiry, piton kit, zero .pyc & capability lock
 node scripts/check-readability.mjs --all         # C6 <=300 lines / <=40 fn lines / <=3 nesting across repo & M5 baselines
-PYTHONDONTWRITEBYTECODE=1 python3 -B piton/scripts/piton.py check . --base origin/main # piton v0.5.0 records + diff gate
+PYTHONDONTWRITEBYTECODE=1 python3 -B ~/.agents/skills/piton/scripts/piton.py check . --base origin/main # external piton v0.6.0
+# Portable / CI equivalent: uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton check . --base origin/main
 # Optional when Orca CLI is installed locally:
 orca plugin validate . --json && orca plugin test . --json && orca plugin check . --json && orca plugin inspect . --json
 ```

@@ -49,6 +49,8 @@ orca plugin install daodaolee/orcamily --approve <fingerprint> --json
 orca plugin open daodaolee.orcamily --panel island --json
 ```
 
+Upgrade later on demand with `orca plugin update daodaolee.orcamily --json` (Orca keeps your approval automatically when capabilities do not expand; no background network checks).
+
 ### Or Clone and Build Locally (Contributors)
 
 ### 1. Clone and Build
