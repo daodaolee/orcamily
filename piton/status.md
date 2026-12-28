@@ -15,6 +15,8 @@ Last Updated: `2026-12-28`
 
 ---
 
+Local L2 candidate · [Island navigation and reading](../openspec/changes/local-island-navigation/spec.md) · independent review pending. No capability change or release.
+
 ## 2. Current Verified Baseline (`v0.9.1` + Phase 1.6 Governance)
 
 - **3D Island & Sculpted Assets (`v0.1–v0.5`)**: 4-tier terrain, GPU ocean shader, 10 Blender 5.3.1 buildings, baked `westie-base` / `6k` `westie-lod`, 10 BVH-calibrated props, `60/30/0 fps` pacing, zero coplanar Z-fighting — gated by `tests/scene-geometry.test.ts` and `npm run build` (`< 1 MiB` per file).
