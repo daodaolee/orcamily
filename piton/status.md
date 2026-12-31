@@ -13,11 +13,11 @@ Last Updated: `2026-12-31`
 | 1 | 小改动 | 已交付 | [Phase 1.6 安装完整官方 piton、登记本地技能与路径规则](tasks/1.md) |
 | 2 | 小改动 | 已交付 | [v1.0.1 修复超 256 KiB 真实头像静默丢弃与中英文混排标签](tasks/2.md) |
 | 3 | 新功能 | 已交付 | [岛上任务直达导航与证据阅读（v1.1.0，含三轮独立评审闭环）](tasks/3.md) |
-| 4 | 新功能 | 待评审 | [自定义配置漂移对账、内置吉祥物头像、探测告警隔离、自动归类消歧与摘要紧凑分片持久化](tasks/4.md) |
+| 4 | 新功能 | 已交付 | [自定义配置漂移对账、内置吉祥物头像、探测告警隔离、自动归类消歧与摘要紧凑分片持久化（v1.1.1）](tasks/4.md) |
 
 ---
 
-Delivered `v1.1.0` · [Task 3 record](tasks/3.md) & [OpenSpec delta](../openspec/changes/local-island-navigation/spec.md) · Three-round clean-context independent review closed `R1`–`R6` & `N1`–`N3` (`PASS_READY_FOR_OWNER_L3`), owner post-review waiver recorded honestly for historical `F7`/`F12` pre-implementation gap (`2026-12-28`). No capability change.
+Delivered `v1.1.1` · [Task 4 record](tasks/4.md) & [OpenSpec delta](../openspec/changes/003-bot-sync-reconciliation-and-mascot-avatars/spec.md) · Four-round clean-context independent review closed `R1`–`R6` & `F1`–`F3` (`PASS_READY_TO_MERGE` on `257eb1bade2ee6423409ac3d759adca35534f70d`, squash-merged in PR #22 `bb83c6648b94cdd0f90a53f436cf459d4687d5b3`), owner pre-coding & release confirmations recorded on `2026-12-31` (`e4326`). No capability change.
 
 ## 2. Current Verified Baseline (`v0.9.1` + Phase 1.6 Governance)
 

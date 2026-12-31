@@ -6,10 +6,13 @@
 
 - F1 [外审条目](findings-ca1332e.md#f1)，在 `mascotSvg.ts`、`avatarCodec.ts`、`localizeWarnings.ts` 与 `localize.ts` 全部静态映射表补齐 `Object.hasOwn` 原型键隔离并新增 `tests/mascot-and-digest.test.ts` 红绿回归单测。
   处理决定 = 采纳并修复
-  处置状态 = 待复核
+  处置状态 = 已复核
+  复核证据 = [四轮外部 PR 终审复核记录](findings-257eb1b.md#f1–f3-复核状态)
 - F2 [外审条目](findings-ca1332e.md#f2)，在 `probeOrcaCliLive` 校验 `!botListJson?.ok || !Array.isArray(botListJson.result?.bots)` 抛错降级，并新增 `tests/reconciliation.test.ts` 红绿回归单测。
   处理决定 = 采纳并修复
-  处置状态 = 待复核
+  处置状态 = 已复核
+  复核证据 = [四轮外部 PR 终审复核记录](findings-257eb1b.md#f1–f3-复核状态)
 - F3 [外审条目](findings-ca1332e.md#f3)，在 `parseMemoryMarkdown` 高信号分支直接复用 `linePred` 补齐可选 `supersedes` 标签，并在 `tests/auto-and-predecessors.test.ts` 新增断言核验。
   处理决定 = 采纳并修复
-  处置状态 = 待复核
+  处置状态 = 已复核
+  复核证据 = [四轮外部 PR 终审复核记录](findings-257eb1b.md#f1–f3-复核状态)
