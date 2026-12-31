@@ -8,17 +8,17 @@ Purpose: 保存任务 4 五项本地 Bot 同步与宿主存储兼容性修复（
 
 ## 已验证
 
-- 改前：在 `36d4bb1` 基线上运行新增的 6 项 `S1`–`S5` 反例红测（`fail 6`），并在初审后针对外层二次转义膨胀、省写 `orcaBotId`/只读归档目录/离线 CLI、未带括号别名的 `bots/ai` 退役句与 `snapshot`/`Hot` 及 `API` 短词碰撞、分诊转交工作区抢绑与显式 `mascot:*`/`outfit=none` 先写 4 项 `R1`–`R5` 红测（`fail 4`）及标签前缀退役 ID 红测（`fail 1`）
+- 改前：在 `36d4bb1` 基线上运行新增的 6 项 `S1`–`S5` 反例红测（`fail 6`），在初审后先写 4 项 `R1`–`R5` 红测（`fail 4`）及标签前缀退役 ID 红测（`fail 1`），并在外部 PR #22 评审（`ca1332e`）后针对 `Object.prototype` 键名（`"constructor"`/`"__proto__"`/`"toString"`）、非抛错无效 `orca bot list` JSON 与 `MEMORY.md` 高信号 `supersedes` 先写 3 项 `F1`–`F3` 红测（`fail 3`）
   命令 = node --test tests/reconciliation.test.ts tests/auto-and-predecessors.test.ts tests/mascot-and-digest.test.ts
-  输出 = Round-1 Red: tests 6, pass 0, fail 6; Round-2 Red: tests 10, pass 6, fail 4 (+ label-prefix Red fail 1)
+  输出 = Round-1 Red: fail 6; Round-2 Red: fail 4 (+1); Round-3 PR-22 Red (F1-F3): tests 12, pass 9, fail 3
   完整输出 = 无
-- 改后：新增对账/自动归类消歧/吉祥物/分片存储单测、全量单元测试套件与 Orca CLI 插件四项检查全部通过且 0 跳过
+- 改后：新增对账/自动归类消歧/吉祥物/原型键防御/分片存储单测、全量单元测试套件与 Orca CLI 插件四项检查全部通过且 0 跳过
   命令 = npm test && orca plugin validate . --json && orca plugin test . --json && orca plugin check . --json && orca plugin inspect . --json
-  输出 = npm test pass 140/140 (fail 0, skipped 0); orca plugin validate/test/check/inspect valid=true ok=true (plugin test pass 142/142)
+  输出 = npm test pass 142/142 (fail 0, skipped 0); orca plugin validate/test/check/inspect valid=true ok=true (plugin test pass 144/144)
   完整输出 = 无
 - 改后：TypeScript 类型检查、严格宿主 `ES2022+DOM` 类型门禁、生产构建（单文件 `< 1 MiB`、总包 `< 50 MiB`）、隐私与零网络扫描、自演进治理门禁、全仓 C6 可读性门禁与外部 Piton `v0.6.0` `--base origin/main` 全部退出 0
   命令 = npm run typecheck && node scripts/check-host-types.mjs && npm run build && node scripts/check-privacy.mjs && node scripts/audit-harness.mjs && node scripts/check-readability.mjs --all && uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton check . --base origin/main
-  输出 = TypeScript 0 errors, HOST_TYPES_OK, Panel bundle 3839.0 KiB (238 files 10.30 MiB), PRIVACY_HITS=0 (220 files), HARNESS_AUDIT_OK, READABILITY_OK (69 files, warnings=20), piton v0.6.0 all 4 checkers + DIFF gate EXIT=0
+  输出 = TypeScript 0 errors, HOST_TYPES_OK, Panel bundle 3839.0 KiB (242 files 10.31 MiB), PRIVACY_HITS=0 (224 files), HARNESS_AUDIT_OK, READABILITY_OK (69 files, warnings=20), piton v0.6.0 all 4 checkers + DIFF gate EXIT=0
   完整输出 = 无
 - 改后：真实无头 Chrome WebGL 在 `320×640` 窄屏与 `1280×800` 桌面双视口（中英双语、日夜主题）下验证 `mascot:T1` 矢量头像渲染加载、岛屿菜单单语配置漂移提示、缺失居民抽屉提示且待办信箱保持 `0`、横向溢出 `0px`、控制台与页面异常 `0`
   命令 = node verify-browser-webgl.mjs .

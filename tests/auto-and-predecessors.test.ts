@@ -129,4 +129,5 @@ test('provenance disambiguates reused directory slugs (ai), former bots/ai retir
   const mem = '- 2026-12-15 已将原 `bots/ai` 彻底归档并入 Cloud Steward。\n';
   const parsedMem = parseMemoryMarkdown(mem, '/tmp/h/.orca/bots/bot-ops/MEMORY.md', 'bot-ops', bots, retired);
   assert.ok(!parsedMem.mentions.some((m) => m.targetBotId === 'ai'));
+  assert.equal(parsedMem.decisionNodes[0]?.supersedes, 'ai (Hot)');
 });

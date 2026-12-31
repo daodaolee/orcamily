@@ -210,3 +210,27 @@ test('R2 regressions: omitted orcaBotId hydration, archive-only dirs, offline CL
     await fs.rm(homeDir, { recursive: true, force: true });
   }
 });
+
+test('F2 regression: non-throwing invalid orca bot list JSON treats CLI as unavailable instead of marking residents missing', async () => {
+  const { homeDir, orcaDir, botsDir } = await makeTempHome('orcamily-f2-');
+  try {
+    clearCliLiveCache();
+    await seedBotDir(botsDir, 'bot', { id: 'uuid-hub', name: 'General Hub' }, '# General Hub\nCoordinator.\n');
+    await fs.writeFile(path.join(orcaDir, 'orcamily.json'), JSON.stringify({
+      schemaVersion: 1,
+      bots: [{ id: 'bot', orcaBotId: 'uuid-hub', name: 'General Hub', archetype: 'general' }],
+    }), 'utf8');
+    for (const badPayload of [{ ok: false }, { ok: true, result: {} }]) {
+      const snap = await collectIslandSnapshot({
+        homeDir, enableCliProbe: true, enableGitProbe: false,
+        cliRunner: async (_c, args) => args[1] === 'list'
+          ? { stdout: JSON.stringify(badPayload) }
+          : { stdout: JSON.stringify({ ok: true, result: { automations: [], items: [] } }) },
+      });
+      assert.equal(snap.bots[0]!.isMissing, undefined);
+      assert.ok(!snap.configWarnings?.some((w) => w.includes('missing from Orca')));
+    }
+  } finally {
+    await fs.rm(homeDir, { recursive: true, force: true });
+  }
+});

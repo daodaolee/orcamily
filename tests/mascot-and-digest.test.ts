@@ -5,6 +5,8 @@ import path from 'node:path';
 import test from 'node:test';
 
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker';
+import { pickLangText } from '../src/panel/i18n.ts';
+import { localizeSignalWarning } from '../src/panel/localizeWarnings.ts';
 import { avatar } from '../src/panel/views.ts';
 import type { IslandSnapshot } from '../src/protocol.ts';
 import activate, { deactivate } from '../src/worker.ts';
@@ -90,6 +92,28 @@ test('R5 regression: explicit configuredAvatar="mascot:*" and avatarOutfit="none
     const resPlain = await resolveBotAvatar(dirPlain, 'mascot:T1', [realRoot], 'Plain', 'content', homeDir);
     assert.ok(resPlain.avatarDataUri?.startsWith('data:image/svg+xml;charset=utf-8,'));
     assert.notEqual(resPlain.avatarDataUri, resSec.avatarDataUri, 'outfit=none must omit security headgear');
+  } finally {
+    await fs.rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('F1 regression: Object.prototype keys in avatarColor and i18n lookup tables fall back to strings without crashing', async () => {
+  const { homeDir, botsDir } = await makeTempHome('orcamily-proto-f1-');
+  const protoKeys = ['constructor', '__proto__', 'toString'] as const;
+  try {
+    clearAvatarCache();
+    for (let i = 0; i < protoKeys.length; i++) {
+      const k = protoKeys[i]!;
+      await seedMascotBot(botsDir, `p-${i}`, { id: `u-${i}`, name: `Proto${i}`, avatar: 'mascot:T1', avatarColor: k, avatarOutfit: k }, '# Proto\n');
+      assert.equal(localizeSignalWarning(k, 'en'), k);
+      assert.equal(pickLangText(k, 'en'), k);
+      assert.equal(pickLangText(k, 'zh'), k);
+    }
+    const snap = await collectIslandSnapshot({ homeDir, enableCliProbe: false, enableGitProbe: false });
+    assert.equal(snap.bots.length, 3);
+    for (const b of snap.bots) {
+      assert.ok(b.config.avatarDataUri?.startsWith('data:image/svg+xml;charset=utf-8,'));
+    }
   } finally {
     await fs.rm(homeDir, { recursive: true, force: true });
   }

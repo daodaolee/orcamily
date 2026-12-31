@@ -1407,14 +1407,15 @@ async function probeOrcaCliLive(
     ]);
 
     const botListJson = JSON.parse(botListRes.stdout);
-    if (botListJson?.ok && Array.isArray(botListJson.result?.bots)) {
-      for (const b of botListJson.result.bots) {
-        botsMeta.set(String(b.id), {
-          paused: Boolean(b.paused),
-          chatCount: Number(b.chats?.count ?? 0),
-          name: typeof b.name === 'string' ? b.name : undefined,
-        });
-      }
+    if (!botListJson?.ok || !Array.isArray(botListJson.result?.bots)) {
+      throw new Error('Invalid bot list');
+    }
+    for (const b of botListJson.result.bots) {
+      botsMeta.set(String(b.id), {
+        paused: Boolean(b.paused),
+        chatCount: Number(b.chats?.count ?? 0),
+        name: typeof b.name === 'string' ? b.name : undefined,
+      });
     }
 
     if (autoRes?.stdout) {

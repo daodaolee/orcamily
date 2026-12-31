@@ -888,8 +888,7 @@ export function parseMemoryMarkdown(
           ? cleanBody.slice(0, colonIdx)
           : truncateCodePoints(stripMarkdownInline(cleanBody), 26);
 
-      const cleanProse = stripPathsUrlsAndCodePaths(cleanBody);
-      const predecessor = detectHistoricalPredecessor('', cleanProse, [botId], retiredPredecessors, bots);
+      const predecessor = linePred;
       const clauses = cleanBody.split(/[；;]/);
       const primaryClause = clauses[0] || cleanBody;
       const tailClause = clauses.slice(1).join('；');

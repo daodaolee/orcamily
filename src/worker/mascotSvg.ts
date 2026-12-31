@@ -50,10 +50,12 @@ function sanitizeMascotColor(rawColor: unknown, code: string, archetype: BotArch
       const [r, g, b] = m3[1]!.toUpperCase().split('');
       return `#${r}${r}${g}${g}${b}${b}`;
     }
-    const named = NAMED_MASCOT_COLORS[trimmed.toLowerCase()];
-    if (named) return named;
+    const key = trimmed.toLowerCase();
+    if (Object.hasOwn(NAMED_MASCOT_COLORS, key)) return NAMED_MASCOT_COLORS[key]!;
   }
-  const pool = ARCHETYPE_MASCOT_FALLBACK_BG[archetype] ?? ARCHETYPE_MASCOT_FALLBACK_BG.general;
+  const pool = Object.hasOwn(ARCHETYPE_MASCOT_FALLBACK_BG, archetype)
+    ? ARCHETYPE_MASCOT_FALLBACK_BG[archetype]
+    : ARCHETYPE_MASCOT_FALLBACK_BG.general;
   return pool[hashToken(code) % pool.length]!;
 }
 

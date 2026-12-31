@@ -44,7 +44,10 @@ export function localizeScheduleLabel(label: string, lang: UiLang): string {
     const daily = /^每日 (\d{2}:\d{2})$/.exec(label);
     if (daily) return `Daily ${daily[1]}`;
     const weeklyZh = /^每周([日一二三四五六]) (\d{2}:\d{2})$/.exec(label);
-    if (weeklyZh) return `Weekly ${ZH_DOW_TO_EN[weeklyZh[1]!] ?? weeklyZh[1]} ${weeklyZh[2]}`;
+    if (weeklyZh) {
+      const enDow = Object.hasOwn(ZH_DOW_TO_EN, weeklyZh[1]!) ? ZH_DOW_TO_EN[weeklyZh[1]!] : weeklyZh[1];
+      return `Weekly ${enDow} ${weeklyZh[2]}`;
+    }
     const weeklyRaw = /^每周 (.+)$/.exec(label);
     if (weeklyRaw) return `Weekly ${weeklyRaw[1]}`;
     const monthly = /^每月 (\d+) 日 (\d{2}:\d{2})$/.exec(label);
@@ -57,7 +60,10 @@ export function localizeScheduleLabel(label: string, lang: UiLang): string {
   const dailyEn = /^Daily (\d{2}:\d{2})$/.exec(label);
   if (dailyEn) return `每日 ${dailyEn[1]}`;
   const weeklyEn = /^Weekly (Sun|Mon|Tue|Wed|Thu|Fri|Sat) (\d{2}:\d{2})$/.exec(label);
-  if (weeklyEn) return `每周${EN_DOW_TO_ZH[weeklyEn[1]!] ?? weeklyEn[1]} ${weeklyEn[2]}`;
+  if (weeklyEn) {
+    const zhDow = Object.hasOwn(EN_DOW_TO_ZH, weeklyEn[1]!) ? EN_DOW_TO_ZH[weeklyEn[1]!] : weeklyEn[1];
+    return `每周${zhDow} ${weeklyEn[2]}`;
+  }
   return label;
 }
 
@@ -74,8 +80,7 @@ export function localizeSignalWarning(msg: string, lang: UiLang): string {
   }
   if (lang === 'zh') return localizeConfigWarning(msg, 'zh');
 
-  const exact = EXACT_SIGNAL_ZH_TO_EN[msg];
-  if (exact) return exact;
+  if (Object.hasOwn(EXACT_SIGNAL_ZH_TO_EN, msg)) return EXACT_SIGNAL_ZH_TO_EN[msg]!;
   const itemTimeout = /^(.+) 事项列表探测未响应$/.exec(msg);
   if (itemTimeout) return `${itemTimeout[1]} item query did not respond.`;
   const trunc = /^有 (\d+) 份大体积档案按 192 KiB 整行边界截断读取$/.exec(msg);
