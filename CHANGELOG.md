@@ -10,6 +10,22 @@ All notable changes to this project are documented in this file. The format foll
 
 ---
 
+## [1.1.1] - 2026-12-31
+
+### Added
+- **Built-In `mascot:*` Deterministic SVG Avatars (`src/worker/mascotSvg.ts`, `src/worker/avatars.ts`, `src/panel/ui/paper.ts`)**: Synthesizes crisp, zero-network Low-poly SVG data URIs from confined `bot.json` mascot tokens (`avatar: "mascot:<CODE>"`, `avatarColor`, `avatarOutfit`) or explicit `configuredAvatar: "mascot:<CODE>"` entries when no custom raster `avatar.*` file is present, normalizing `"none"` / `"default"` outfits cleanly.
+
+### Fixed
+- **Tier 1 (`custom`) Live Drift Reconciliation & Deleted-Bot Isolation (`src/worker/reconcile.ts`, `src/worker/collector.ts`, `src/panel/localizeWarnings.ts`, `src/panel/views.ts`)**: Cross-checks `orcamily.json` `bots[]` against `orca bot list --json` (validating `ok === true` and array `result.bots`) and local `botDir` markers, automatically hydrating omitted `orcaBotId` fields from confined `bot.json` and aligning `realpath` symlinks. Confirmed-deleted entries skip `orca bot item list` and isolate to `isMissing: true` (`signalQuality: 'unavailable'`) without poisoning healthy residents or inbox `?` uncertainty, while unconfigured active bots (excluding `retiredPredecessors` read-only archive folders) surface single-language `zh`/`en` configuration notices inside the Island Menu.
+- **Scoped Single-Resident Probe Warnings (`src/worker/collector.ts`)**: Separated island-wide degradation signals from per-resident `orca bot item list` timeouts/truncations so a failure on one resident never copies partial warnings onto healthy sibling residents.
+- **Tier 2 (`auto`) Hub Anchoring & Reused-Slug Provenance Disambiguation (`src/worker/autoClassify.ts`, `src/worker/predecessors.ts`, `src/worker/provenance.ts`)**: Weighted `SOUL.md` and display names (`3x`) over incidental `MEMORY.md` mentions (`0.5x`, capped), excluded triage delegation clauses from claiming specialist workspaces, anchored Central Plaza (`slot 0`) to `dirName === 'bot'` (or the highest-chat `general` hub), and disambiguated reused `retiredPredecessors` directory slugs and 2–3 character ASCII tokens (`PARSER_VERSION = 'v2.6.2'`).
+- **Compact & Wire-Escaped Sharded Digest Storage (`src/worker/digestStorage.ts`, `src/worker.ts`)**: Deduplicated shared provenance nodes and causal fields in `orcamily.diskDigest.v3` and sharded payloads `> 180 KiB` across `.part.<N>` keys budgeted by outer `JSON.stringify(shard)` wire-escaped UTF-8 bytes (`<= 150 KiB` per key, well below Orca's `256 KiB` single-key cap), with serialized writes, inner fingerprint verification, bounded `rawRef` overflow preservation, and deduplicated redacted `orca.log` warnings.
+
+### Security
+- **Prototype-Safe Sanitizer & Panel SVG Confinement (`src/worker/mascotSvg.ts`, `src/worker/avatarCodec.ts`, `src/panel/localizeWarnings.ts`, `src/panel/localize.ts`, `src/panel/ui/paper.ts`)**: Guarded all static color and i18n lookup tables with `Object.hasOwn(...)` against `Object.prototype` keys (`"constructor"`, `"__proto__"`, `"toString"`), enforced strict regex validation on mascot codes/colors/outfits, verified zero scripts, event handlers, `foreignObject`, or external URLs before rendering worker-synthesized SVG data URIs, and upgraded `tests/oss-config.test.ts` to dynamic recursive directory scanning.
+
+---
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

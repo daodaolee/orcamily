@@ -206,7 +206,7 @@ Orcamily 采用人机协同维护模式，AI 编码 Agent 严格受 [`AGENTS.md`
 - [`ASSETS-LICENSE.md`](./ASSETS-LICENSE.md) — 双协议资产溯源矩阵、Tencent Hunyuan Community License 限制说明及 MIT 角色模型替换指南
 - [`SECURITY.md`](./SECURITY.md) — 本地只读架构、密钥脱敏保障与安全漏洞披露
 - [`CONTRIBUTING.md`](./CONTRIBUTING.md) 与 [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — 本地开发、硬性约束、贡献流程与社区行为准则
-- [`CHANGELOG.md`](./CHANGELOG.md) — `v0.1.0` 至 `v1.1.0` 版本演进记录
+- [`CHANGELOG.md`](./CHANGELOG.md) — `v0.1.0` 至 `v1.1.1` 版本演进记录
 
 ---
 
