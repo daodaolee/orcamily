@@ -11,9 +11,20 @@ import {
   pngHasTransparency,
   sniffRasterMime,
 } from './avatarCodec.ts';
-import { isPathWithinAllowedRoots } from './provenance.ts';
+import {
+  parseMascotAvatarSpec,
+  parseMascotTokenSpec,
+  synthesizeMascotSvgDataUri,
+} from './mascotSvg.ts';
+import { isPathWithinAllowedRoots, readBoundedSafeFile } from './provenance.ts';
 
-export { buildFallbackAvatarSvgDataUri, detectImageMime, sniffRasterMime };
+export {
+  buildFallbackAvatarSvgDataUri,
+  detectImageMime,
+  parseMascotAvatarSpec,
+  sniffRasterMime,
+  synthesizeMascotSvgDataUri,
+};
 
 const execFileAsync = promisify(execFile);
 
@@ -213,6 +224,15 @@ export async function resolveBotAvatar(
 
   if (configuredAvatar && typeof configuredAvatar === 'string') {
     const trimmed = configuredAvatar.trim();
+    if (trimmed.toLowerCase().startsWith('mascot:')) {
+      const botJson = botDir
+        ? await readBoundedSafeFile(path.join(botDir, 'bot.json'), canonicalRoots, 32_768)
+        : null;
+      const spec = parseMascotTokenSpec(trimmed, botJson?.content, archetype);
+      if (!spec) return { avatar: fallback, avatarDataUri: null };
+      const mascotUri = synthesizeMascotSvgDataUri(spec);
+      return { avatar: mascotUri, avatarDataUri: mascotUri };
+    }
     if (trimmed.startsWith('data:image/')) {
       const validDataUri = validateConfiguredRasterDataUri(trimmed);
       if (validDataUri) return { avatar: validDataUri, avatarDataUri: validDataUri };
@@ -230,6 +250,15 @@ export async function resolveBotAvatar(
   for (const candidate of candidates) {
     const dataUri = await resolveAvatarCandidate(candidate, canonicalRoots, options);
     if (dataUri) return { avatar: dataUri, avatarDataUri: dataUri };
+  }
+
+  if ((!configuredAvatar || !configuredAvatar.trim()) && botDir) {
+    const botJson = await readBoundedSafeFile(path.join(botDir, 'bot.json'), canonicalRoots, 32_768);
+    const mascotSpec = botJson ? parseMascotAvatarSpec(botJson.content, archetype) : null;
+    if (mascotSpec) {
+      const mascotUri = synthesizeMascotSvgDataUri(mascotSpec);
+      return { avatar: mascotUri, avatarDataUri: mascotUri };
+    }
   }
 
   return { avatar: fallback, avatarDataUri: null };

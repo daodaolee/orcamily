@@ -88,8 +88,7 @@ function splitBilingualPair(text: string, sep: ' · ' | ' / ', lang: UiLang): st
 export function pickLangText(text: string, lang: UiLang): string {
   if (!text) return text;
   const ix = lang === 'zh' ? 0 : 1;
-  const exact = EXACT_BILINGUAL[text];
-  if (exact) return exact[ix];
+  if (Object.hasOwn(EXACT_BILINGUAL, text)) return EXACT_BILINGUAL[text]![ix];
 
   const repoMatch = /^Shared workspace\/repo \((.+)\) · 共享代码仓领地$/.exec(text);
   if (repoMatch) {

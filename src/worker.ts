@@ -1,6 +1,6 @@
 import { focusTask } from './worker/navigation.ts';
 import { spawn } from 'node:child_process';
-import type { JsonValue, OrcaWorkerApi } from 'orca/worker';
+import type { OrcaWorkerApi } from 'orca/worker';
 import { READABLE_LIMIT, redactSecrets, type IslandSnapshot } from './protocol.ts';
 import {
   collectIslandSnapshot,
@@ -8,6 +8,12 @@ import {
   type DiskProvenanceDigest,
   type HostLiveInputs,
 } from './worker/collector.ts';
+import {
+  DIGEST_STORAGE_KEY,
+  loadStoredDigest,
+  persistStoredDigestQueued,
+  resetDigestPersistenceState,
+} from './worker/digestStorage.ts';
 import { PARSER_VERSION, sanitizeSnapshot, toStrictJson } from './worker/provenance.ts';
 import {
   formatOpenCommandReply,
@@ -17,7 +23,6 @@ import {
   type WorkerLang,
 } from './worker/statusText.ts';
 
-const DIGEST_STORAGE_KEY = 'orcamily.diskDigest.v3';
 const SNAPSHOT_TTL_MS = 4000;
 
 type RequestedMode = 'live' | 'demo';
@@ -151,16 +156,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     }
 
     if (!memoryDigest) {
-      const stored = await orca.storage.get(DIGEST_STORAGE_KEY).catch(() => null);
-      if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
-        const candidate = stored as unknown as DiskProvenanceDigest;
-        if (
-          typeof candidate.fingerprint === 'string' &&
-          candidate.fingerprint.startsWith(`${PARSER_VERSION}|`)
-        ) {
-          memoryDigest = sanitizeDigest(candidate);
-        }
-      }
+      memoryDigest = await loadStoredDigest(orca.storage, DIGEST_STORAGE_KEY, PARSER_VERSION);
     }
 
     const hostInputs = await readHostInputs(orca);
@@ -168,9 +164,9 @@ export default function activate(orca: OrcaWorkerApi): void {
       mode: 'live',
       cachedDigest: memoryDigest,
       onSaveDigest: async (digest) => {
-        const cleanJson = sanitizeDigest(digest) as unknown as JsonValue;
-        memoryDigest = cleanJson as unknown as DiskProvenanceDigest;
-        await orca.storage.set(DIGEST_STORAGE_KEY, cleanJson);
+        const cleanDigest = sanitizeDigest(digest);
+        memoryDigest = cleanDigest;
+        await persistStoredDigestQueued(orca.storage, orca.log, cleanDigest);
       },
       hostInputs,
       previousSnapshot: lastSnapshotByMode.live,
@@ -312,5 +308,6 @@ export function deactivate(): void {
   inFlightForcedByMode.demo = null;
   focusedWorkspaceId = null;
   activeUiLang = 'zh';
+  resetDigestPersistenceState();
   clipboardWriterOverride = null;
 }

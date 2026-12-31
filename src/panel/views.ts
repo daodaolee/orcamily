@@ -57,9 +57,9 @@ export function inbox(s: IslandSnapshot) {
   const rows = s.bots.map(bot => ({ bot, tasks: jobs(bot).waiting })).filter(r => r.tasks.length);
   const total = rows.reduce((n, r) => n + r.tasks.length, 0);
   const uncertain = s.signalQuality !== 'confirmed' || s.bots.some(b =>
-    (b.signalQuality && b.signalQuality !== 'confirmed') ||
+    (!b.isMissing && b.signalQuality && b.signalQuality !== 'confirmed') ||
     (b.state === 'attention' && !rows.some(r => r.bot === b)));
-  const badge = !uncertain ? String(total) : total && s.signalQuality === 'partial' ? total + '+' : '?';
+  const badge = !uncertain ? String(total) : total && s.signalQuality !== 'unavailable' ? total + '+' : '?';
   return { rows, total, uncertain, badge };
 }
 
@@ -114,8 +114,11 @@ export function work(b: BotSnapshot, s: IslandSnapshot, ui: Strings, chosen = ''
   const unknown = signal !== 'confirmed';
   if (!total) {
     const note = unknown ? t('unread') : b.paused ? t('resume') : t('free');
+    const sub = b.isMissing && b.signalWarnings?.[0]
+      ? b.signalWarnings[0]
+      : unknown || b.paused ? '' : b.config.courtyardName;
     return `<div class="rest">${unknown ? I.signal : art.sail}<strong>${note}</strong>
-      <small>${esc(unknown || b.paused ? '' : b.config.courtyardName)}</small></div>`;
+      <small>${esc(sub)}</small></div>`;
   }
   function task(job: Job, urgent: boolean) {
     const it = job.item;

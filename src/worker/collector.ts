@@ -48,12 +48,21 @@ import {
   sanitizeLineageBridge,
   sanitizeProvenanceNode,
   sanitizeSnapshot,
-  stripMarkdownInline,
   toStrictJson,
   truncateCodePoints,
   verifyEvidenceExcerpts,
   type RawLineageHandoff,
 } from './provenance.ts';
+import {
+  classifyBotArchetype,
+  findMissingBotDirs,
+  inferAutoBoundWorkspaces,
+  pruneHubDelegatedWorkspaces,
+  readBotIdFromDir,
+  reconcileCustomConfigDrift,
+  scanActiveDiskBots,
+  selectAutoHubIndex,
+} from './reconcile.ts';
 
 import {
   buildFallbackAvatarSvgDataUri,
@@ -79,6 +88,7 @@ import {
 } from './configSchema.ts';
 export {
   buildFallbackAvatarSvgDataUri,
+  classifyBotArchetype,
   clearAvatarCache,
   detectImageMime,
   INLINE_DIRECT_BYTES,
@@ -298,156 +308,6 @@ const ARCHETYPE_VISUALS: Record<BotArchetype, ArchetypeVisualSpec> = {
   },
 };
 
-const ARCHETYPE_KEYWORDS: Record<Exclude<BotArchetype, 'general'>, string[]> = {
-  engineering: [
-    'code',
-    'coding',
-    'repo',
-    'repository',
-    'git',
-    'tdd',
-    'api',
-    'backend',
-    'frontend',
-    'typescript',
-    'javascript',
-    'python',
-    'rust',
-    'golang',
-    'compiler',
-    'build',
-    'test',
-    'pytest',
-    'vitest',
-    'debug',
-    'refactor',
-    'architecture',
-    'sdk',
-    'cli',
-    'tauri',
-    'fastapi',
-    'react',
-    'monorepo',
-    '工程',
-    '研发',
-    '代码',
-    '架构',
-    '编程',
-    '仓库',
-    '全栈',
-    '桌面端',
-    '编译',
-    '测试',
-    '后端',
-    '前端',
-    '开发',
-  ],
-  media: [
-    'video',
-    'audio',
-    'ffmpeg',
-    'whisper',
-    'subtitle',
-    'transcript',
-    'podcast',
-    'youtube',
-    'tiktok',
-    'render',
-    'cinema',
-    'storyboard',
-    'blender',
-    '3d',
-    'image',
-    'photo',
-    'photography',
-    'animation',
-    'remotion',
-    '音视频',
-    '视频',
-    '音频',
-    '剪辑',
-    '转写',
-    '片场',
-    '影棚',
-    '摄影',
-    '生图',
-    '动画',
-    '分镜',
-    '字幕',
-    '播客',
-  ],
-  content: [
-    'write',
-    'writer',
-    'writing',
-    'blog',
-    'article',
-    'newsletter',
-    'copywriting',
-    'editorial',
-    'publish',
-    'social',
-    'twitter',
-    'wechat',
-    'docs',
-    'documentation',
-    'brand',
-    'design system',
-    '写作',
-    '文案',
-    '推文',
-    '公域',
-    '内容',
-    '品牌',
-    '排版',
-    '社媒',
-    '专栏',
-    '编辑',
-    '成稿',
-    '审校',
-    '文章',
-  ],
-  ops: [
-    'server',
-    'cloud',
-    'vps',
-    'docker',
-    'kubernetes',
-    'k8s',
-    'deploy',
-    'deployment',
-    'nginx',
-    'caddy',
-    'proxy',
-    'monitor',
-    'monitoring',
-    'devops',
-    'infra',
-    'infrastructure',
-    'security',
-    'firewall',
-    'backup',
-    'tailscale',
-    'cron',
-    'quota',
-    'ledger',
-    'linux',
-    '运维',
-    '云端',
-    '服务器',
-    '容器',
-    '部署',
-    '网关',
-    '安全',
-    '号池',
-    '额度',
-    '监控',
-    '基建',
-    '巡检',
-    '备份',
-  ],
-};
-
 function expandHomePath(p: string, homeDir: string): string {
   if (!p) return p;
   if (p === '~') return homeDir;
@@ -459,115 +319,6 @@ function resolveHomeDir(options?: { homeDir?: string }): string {
   if (options?.homeDir) return path.resolve(options.homeDir);
   if (process.env.ORCAMILY_HOME) return path.resolve(process.env.ORCAMILY_HOME);
   return os.homedir();
-}
-
-function computeWeightedTextUnits(text: string): number {
-  let units = 0;
-  for (const ch of text) {
-    if (/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(ch)) {
-      units += 2.5;
-    } else if (!/\s/.test(ch)) {
-      units += 1;
-    }
-  }
-  return units;
-}
-
-/**
- * Zero-cost local bilingual heuristic classifier mapping a bot's SOUL.md, MEMORY.md,
- * bound repos, and automations into one of 5 archetypes (`engineering`, `content`, `media`,
- * `ops`, `general`) and detecting bare starter bots (`isBareStarter: true`).
- */
-export function classifyBotArchetype(input: {
-  id: string;
-  name: string;
-  soulMd: string;
-  memoryMd: string;
-  boundRepos: string[];
-  hasAutomations: boolean;
-}): {
-  archetype: BotArchetype;
-  isBareStarter: boolean;
-  matchedKeywords: string[];
-} {
-  const cleanSoul = stripMarkdownInline(input.soulMd).replace(/^#+\s*/gm, '').trim();
-  const cleanMemory = stripMarkdownInline(input.memoryMd).replace(/^#+\s*/gm, '').trim();
-
-  const soulUnits = computeWeightedTextUnits(cleanSoul);
-  const memoryUnits = computeWeightedTextUnits(cleanMemory);
-
-  const corpus = `${input.id} ${input.name} ${input.soulMd} ${input.memoryMd}`.toLowerCase();
-  const scores: Record<Exclude<BotArchetype, 'general'>, number> = {
-    engineering: input.boundRepos.length > 0 ? 3 : 0,
-    content: 0,
-    media: 0,
-    ops: input.hasAutomations ? 2 : 0,
-  };
-  const matchedByArch: Record<Exclude<BotArchetype, 'general'>, string[]> = {
-    engineering: [],
-    content: [],
-    media: [],
-    ops: [],
-  };
-
-  for (const arch of ['engineering', 'media', 'content', 'ops'] as const) {
-    for (const kw of ARCHETYPE_KEYWORDS[arch]) {
-      const isAscii = /^[a-z0-9 _-]+$/i.test(kw);
-      let hit = false;
-      if (isAscii) {
-        const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        hit = new RegExp(`(?:^|[^a-z0-9_])${esc}(?=$|[^a-z0-9_])`, 'i').test(corpus);
-      } else {
-        hit = corpus.includes(kw);
-      }
-      if (hit) {
-        scores[arch] += kw.length >= 4 || !isAscii ? 2 : 1;
-        matchedByArch[arch].push(kw);
-      }
-    }
-  }
-
-  const ranked = (['engineering', 'media', 'content', 'ops'] as const)
-    .map((arch) => ({ arch, score: scores[arch] }))
-    .sort((a, b) => b.score - a.score);
-
-  const top = ranked[0]!;
-  const isBareStarter =
-    soulUnits < 32 &&
-    memoryUnits < 32 &&
-    input.boundRepos.length === 0 &&
-    !input.hasAutomations &&
-    top.score < 2;
-
-  if (isBareStarter) {
-    return {
-      archetype: 'general',
-      isBareStarter: true,
-      matchedKeywords: [],
-    };
-  }
-
-  if (top.score >= 2) {
-    const allMatched = Array.from(
-      new Set([
-        ...matchedByArch.engineering,
-        ...matchedByArch.media,
-        ...matchedByArch.content,
-        ...matchedByArch.ops,
-      ])
-    );
-    return {
-      archetype: top.arch,
-      isBareStarter: false,
-      matchedKeywords: allMatched,
-    };
-  }
-
-  return {
-    archetype: 'general',
-    isBareStarter: false,
-    matchedKeywords: [],
-  };
 }
 
 export interface CourtyardSlot {
@@ -1595,8 +1346,10 @@ async function probeGitRepo(
 export interface CliLiveBundle {
   ok: boolean;
   partialErrors: string[];
+  islandWideErrors: string[];
   failedBotItemQueries: Set<string>;
-  botsMeta: Map<string, { paused: boolean; chatCount: number }>;
+  truncatedBotItemQueries: Set<string>;
+  botsMeta: Map<string, { paused: boolean; chatCount: number; name?: string }>;
   itemsByBotId: Map<string, LiveWorkItem[]>;
   automationsByBotOrId: Array<{
     id: string;
@@ -1624,7 +1377,8 @@ const defaultCliRunner: CliExecRunner = async (cmd, args, opts) => {
 async function probeOrcaCliLive(
   bots: BotConfig[],
   forceRefresh = false,
-  runner: CliExecRunner = defaultCliRunner
+  runner: CliExecRunner = defaultCliRunner,
+  skipUnlistedCliBots = false
 ): Promise<CliLiveBundle> {
   const now = Date.now();
   const usingCustomRunner = runner !== defaultCliRunner;
@@ -1633,29 +1387,35 @@ async function probeOrcaCliLive(
   }
 
   const orcaBin = resolveOrcaExecutable();
-  const botsMeta = new Map<string, { paused: boolean; chatCount: number }>();
+  const botsMeta = new Map<string, { paused: boolean; chatCount: number; name?: string }>();
   const itemsByBotId = new Map<string, LiveWorkItem[]>();
   const automationsByBotOrId: CliLiveBundle['automationsByBotOrId'] = [];
   const partialErrors: string[] = [];
+  const islandWideErrors: string[] = [];
   const failedBotItemQueries = new Set<string>();
+  const truncatedBotItemQueries = new Set<string>();
 
   try {
     const [botListRes, autoRes] = await Promise.all([
       runner(orcaBin, ['bot', 'list', '--json'], { timeout: 3500 }),
       runner(orcaBin, ['automations', 'list', '--json'], { timeout: 3500 }).catch(() => {
-        partialErrors.push('定时巡航列表（orca automations list）读取超时或失败');
+        const msg = '定时巡航列表（orca automations list）读取超时或失败';
+        partialErrors.push(msg);
+        islandWideErrors.push(msg);
         return null;
       }),
     ]);
 
     const botListJson = JSON.parse(botListRes.stdout);
-    if (botListJson?.ok && Array.isArray(botListJson.result?.bots)) {
-      for (const b of botListJson.result.bots) {
-        botsMeta.set(String(b.id), {
-          paused: Boolean(b.paused),
-          chatCount: Number(b.chats?.count ?? 0),
-        });
-      }
+    if (!botListJson?.ok || !Array.isArray(botListJson.result?.bots)) {
+      throw new Error('Invalid bot list');
+    }
+    for (const b of botListJson.result.bots) {
+      botsMeta.set(String(b.id), {
+        paused: Boolean(b.paused),
+        chatCount: Number(b.chats?.count ?? 0),
+        name: typeof b.name === 'string' ? b.name : undefined,
+      });
     }
 
     if (autoRes?.stdout) {
@@ -1682,12 +1442,22 @@ async function probeOrcaCliLive(
           }
         }
       } catch {
-        partialErrors.push('定时巡航 JSON 解析失败');
+        const msg = '定时巡航 JSON 解析失败';
+        partialErrors.push(msg);
+        islandWideErrors.push(msg);
       }
     }
 
     await Promise.all(
       bots.map(async (bot) => {
+        if (
+          skipUnlistedCliBots &&
+          botListJson?.ok &&
+          !botsMeta.has(bot.orcaBotId) &&
+          !botsMeta.has(bot.id)
+        ) {
+          return;
+        }
         try {
           const itemRes = await runner(
             orcaBin,
@@ -1699,6 +1469,7 @@ async function probeOrcaCliLive(
           if (itemJson?.result?.botId && itemJson.result.botId !== bot.orcaBotId) throw new Error('Bot mismatch');
           if (!Array.isArray(rawItems)) throw new Error('Missing item list');
           if (itemJson.result.nextCursor || itemJson.result.cursor || itemJson.result.hasMore) {
+            truncatedBotItemQueries.add(bot.id);
             partialErrors.push(`${bot.name} · Partial item list / 事项未读全`);
           }
 
@@ -1748,7 +1519,9 @@ async function probeOrcaCliLive(
     const bundle: CliLiveBundle = {
       ok: true,
       partialErrors,
+      islandWideErrors,
       failedBotItemQueries,
+      truncatedBotItemQueries,
       botsMeta,
       itemsByBotId,
       automationsByBotOrId,
@@ -1761,7 +1534,9 @@ async function probeOrcaCliLive(
     return {
       ok: false,
       partialErrors: ['Orca CLI 实时状态采集不可用'],
+      islandWideErrors: ['Orca CLI 实时状态采集不可用'],
       failedBotItemQueries,
+      truncatedBotItemQueries,
       botsMeta,
       itemsByBotId,
       automationsByBotOrId,
@@ -1931,6 +1706,7 @@ async function discoverBotsFromDisk(
     soulMd: string;
     memoryMd: string;
     boundRepos: string[];
+    explicitRepos: Set<string>;
     archetype: BotArchetype;
     isBareStarter: boolean;
     keywords: string[];
@@ -1956,6 +1732,7 @@ async function discoverBotsFromDisk(
     let orcaBotId = dirName;
     let displayName = dirName;
     const boundRepos = new Set<string>();
+    const explicitRepos = new Set<string>();
 
     if (botJsonRes?.content) {
       try {
@@ -1969,7 +1746,9 @@ async function discoverBotsFromDisk(
         if (Array.isArray(parsed.boundRepos)) {
           for (const r of parsed.boundRepos) {
             if (typeof r === 'string' && r.trim()) {
-              boundRepos.add(expandHomePath(r.trim(), homeDir));
+              const expanded = expandHomePath(r.trim(), homeDir);
+              boundRepos.add(expanded);
+              explicitRepos.add(expanded);
             }
           }
         }
@@ -1978,16 +1757,10 @@ async function discoverBotsFromDisk(
       }
     }
 
-    // Match host workspaces that belong to this bot directory or share its slug
-    for (const ws of hostWorkspaces) {
-      if (!ws.path) continue;
-      if (isSameOrSubpath(ws.path, botDir)) {
-        continue;
-      }
-      const wsBase = path.basename(ws.path).toLowerCase();
-      if (wsBase === dirName.toLowerCase() && dirName !== 'bot') {
-        boundRepos.add(ws.path);
-      }
+    const soulMd = soulRes?.content ?? '';
+    const memoryMd = memRes?.content ?? '';
+    for (const inferred of inferAutoBoundWorkspaces(dirName, botDir, soulMd, hostWorkspaces)) {
+      boundRepos.add(inferred);
     }
 
     const hasAutomations = hostAutomations.some(
@@ -1999,8 +1772,6 @@ async function discoverBotsFromDisk(
             hostWorkspaces.some((w) => w.id === a.workspaceId && isSameOrSubpath(w.path, botDir))))
     );
 
-    const soulMd = soulRes?.content ?? '';
-    const memoryMd = memRes?.content ?? '';
     const classified = classifyBotArchetype({
       id: dirName,
       name: displayName,
@@ -2018,6 +1789,7 @@ async function discoverBotsFromDisk(
       soulMd,
       memoryMd,
       boundRepos: Array.from(boundRepos),
+      explicitRepos,
       archetype: classified.archetype,
       isBareStarter: classified.isBareStarter,
       keywords: classified.matchedKeywords,
@@ -2027,8 +1799,10 @@ async function discoverBotsFromDisk(
     });
   }
 
-  // Place a non-bare general hub (or first bot) in slot 0 (central plaza)
-  const hubIdx = discovered.findIndex((d) => d.archetype === 'general' && !d.isBareStarter);
+  pruneHubDelegatedWorkspaces(discovered);
+
+  // Anchor Central Plaza (slot 0) reliably to dirName==='bot' or primary general hub
+  const hubIdx = selectAutoHubIndex(discovered);
   if (hubIdx > 0) {
     const [hub] = discovered.splice(hubIdx, 1);
     discovered.unshift(hub!);
@@ -2250,17 +2024,21 @@ async function resolveLiveConfig(options: CollectorOptions): Promise<ResolvedCon
 
         const hydratedBots = await Promise.all(
           provisionalBots.map(async (b, idx) => {
-            const rawAvatar = rawBots[idx]?.avatar;
-            const avatarInfo = await resolveBotAvatar(
-              b.botDir,
-              rawAvatar,
-              canonicalRoots,
-              b.name,
-              b.archetype ?? 'general',
-              homeDir
-            );
+            const rawEntry = rawBots[idx];
+            const [avatarInfo, diskOrcaId] = await Promise.all([
+              resolveBotAvatar(
+                b.botDir,
+                rawEntry?.avatar,
+                canonicalRoots,
+                b.name,
+                b.archetype ?? 'general',
+                homeDir
+              ),
+              rawEntry?.orcaBotId ? Promise.resolve(null) : readBotIdFromDir(b.botDir, canonicalRoots),
+            ]);
             return {
               ...b,
+              orcaBotId: diskOrcaId ?? b.orcaBotId,
               avatar: avatarInfo.avatar,
               avatarDataUri: avatarInfo.avatarDataUri,
             };
@@ -2338,8 +2116,13 @@ export async function collectIslandSnapshot(
   }
 
   const homeDir = resolveHomeDir(options);
+  const botsRootDir = options.botsRootDir
+    ? expandHomePath(options.botsRootDir, homeDir)
+    : path.join(homeDir, '.orca', 'bots');
+  const isBotsOverride = Boolean(options.digestOptions?.botsOverride);
   const resolved = await resolveLiveConfig(options);
-  const { bots, tags, boundaryCards, sourceMode, configWarnings } = resolved;
+  const { bots, tags, boundaryCards, sourceMode } = resolved;
+  const configWarnings = [...resolved.configWarnings];
 
   const mergedDigestOpts: DigestBuildOptions = {
     ...options.digestOptions,
@@ -2353,13 +2136,14 @@ export async function collectIslandSnapshot(
     ),
   };
 
-  const { digest, changed } = await buildOrReuseDiskDigest(
-    bots,
-    options.cachedDigest,
-    mergedDigestOpts
-  );
+  const isRealCustom = sourceMode === 'custom' && !isBotsOverride;
+  const [{ digest, changed }, missingDirBotIds, diskActiveBots] = await Promise.all([
+    buildOrReuseDiskDigest(bots, options.cachedDigest, mergedDigestOpts),
+    isRealCustom ? findMissingBotDirs(bots) : Promise.resolve(new Set<string>()),
+    isRealCustom ? scanActiveDiskBots(botsRootDir, homeDir) : Promise.resolve([]),
+  ]);
   if (changed && options.onSaveDigest) {
-    await options.onSaveDigest(digest).catch(() => undefined);
+    await options.onSaveDigest(digest);
   }
 
   const enableGit = options.enableGitProbe !== false;
@@ -2367,11 +2151,18 @@ export async function collectIslandSnapshot(
 
   const [cliBundle, repoEntries] = await Promise.all([
     enableCli
-      ? probeOrcaCliLive(bots, Boolean(options.forceRefresh), options.cliRunner)
+      ? probeOrcaCliLive(
+          bots,
+          Boolean(options.forceRefresh),
+          options.cliRunner,
+          isRealCustom
+        )
       : Promise.resolve<CliLiveBundle>({
           ok: false,
           partialErrors: [],
+          islandWideErrors: [],
           failedBotItemQueries: new Set(),
+          truncatedBotItemQueries: new Set(),
           botsMeta: new Map(),
           itemsByBotId: new Map(),
           automationsByBotOrId: [],
@@ -2398,6 +2189,53 @@ export async function collectIslandSnapshot(
       : Promise.resolve(bots.map((bot) => [bot.id, [] as RepoTerritoryStatus[]] as const)),
   ]);
 
+  if (sourceMode === 'auto' && cliBundle.ok && bots.length > 1 && bots[0]!.id !== 'bot') {
+    const liveHubIdx = selectAutoHubIndex(
+      bots.map((b) => ({
+        id: b.id,
+        archetype: b.archetype ?? 'general',
+        isBareStarter: Boolean(b.isBareStarter),
+        chatCount: (cliBundle.botsMeta.get(b.orcaBotId) ?? cliBundle.botsMeta.get(b.id))?.chatCount ?? 0,
+      }))
+    );
+    if (liveHubIdx > 0) {
+      const [hub] = bots.splice(liveHubIdx, 1);
+      bots.unshift(hub!);
+      const updatedSlots = computeCourtyardSlots(bots.length);
+      for (let i = 0; i < bots.length; i++) {
+        const s = updatedSlots[i]!;
+        bots[i] = { ...bots[i]!, district: s.district, districtLabel: s.districtLabel, position: s.position, facingAngle: s.facingAngle };
+      }
+    }
+  }
+
+  let missingConfiguredBotIds = new Set<string>();
+  let archiveOnlyBotIds = new Set<string>();
+  if (isRealCustom) {
+    const configuredRealDirs = new Set(
+      await Promise.all(
+        bots.map((b) =>
+          b.botDir
+            ? fs.realpath(b.botDir).then((r) => r.replace(/\/+$/, ''), () => path.resolve(b.botDir).replace(/\/+$/, ''))
+            : Promise.resolve('')
+        )
+      )
+    );
+    configuredRealDirs.delete('');
+    const drift = reconcileCustomConfigDrift({
+      configuredBots: bots,
+      configuredRealDirs,
+      missingDirBotIds,
+      diskBots: diskActiveBots,
+      cliOk: cliBundle.ok,
+      cliBotsMeta: cliBundle.botsMeta,
+      retiredPredecessors: resolved.retiredPredecessors,
+    });
+    missingConfiguredBotIds = drift.missingConfiguredBotIds;
+    archiveOnlyBotIds = drift.archiveOnlyBotIds;
+    configWarnings.push(...drift.driftWarnings);
+  }
+
   const reposByBot = new Map<string, RepoTerritoryStatus[]>(repoEntries);
   const hostInputs = options.hostInputs;
   const hostFailedCalls = hostInputs?.failedCalls ?? [];
@@ -2408,7 +2246,8 @@ export async function collectIslandSnapshot(
         Array.isArray(hostInputs.focusedAgents))
   );
 
-  const globalWarnings: string[] = [...configWarnings];
+  const globalWarnings: string[] = [];
+  const islandWidePartialWarnings: string[] = [];
   if (digest.truncatedFiles?.length) {
     globalWarnings.push(`有 ${digest.truncatedFiles.length} 份大体积档案按 192 KiB 整行边界截断读取`);
   }
@@ -2419,17 +2258,24 @@ export async function collectIslandSnapshot(
       if (cliBundle.partialErrors.length > 0 || hostFailedCalls.length > 0) {
         overallQuality = 'partial';
         globalWarnings.push(...cliBundle.partialErrors);
+        islandWidePartialWarnings.push(...cliBundle.islandWideErrors);
         if (hostFailedCalls.length > 0) {
-          globalWarnings.push(`宿主接口部分未响应（${hostFailedCalls.join(', ')}）`);
+          const hostWarn = `宿主接口部分未响应（${hostFailedCalls.join(', ')}）`;
+          globalWarnings.push(hostWarn);
+          islandWidePartialWarnings.push(hostWarn);
         }
       } else {
         overallQuality = 'confirmed';
       }
     } else if (hasHostLivePayload && hostFailedCalls.length < 3) {
       overallQuality = 'partial';
-      globalWarnings.push('Orca CLI 探测暂不可用，当前仅依据宿主工作区与磁盘档案呈现');
+      const cliFallbackWarn = 'Orca CLI 探测暂不可用，当前仅依据宿主工作区与磁盘档案呈现';
+      globalWarnings.push(cliFallbackWarn);
+      islandWidePartialWarnings.push(cliFallbackWarn);
       if (hostFailedCalls.length > 0) {
-        globalWarnings.push(`宿主接口部分未响应（${hostFailedCalls.join(', ')}）`);
+        const hostWarn = `宿主接口部分未响应（${hostFailedCalls.join(', ')}）`;
+        globalWarnings.push(hostWarn);
+        islandWidePartialWarnings.push(hostWarn);
       }
     } else {
       overallQuality = 'unavailable';
@@ -2438,7 +2284,9 @@ export async function collectIslandSnapshot(
   } else if (hasHostLivePayload) {
     if (hostFailedCalls.length > 0) {
       overallQuality = 'partial';
-      globalWarnings.push(`宿主接口部分未响应（${hostFailedCalls.join(', ')}）`);
+      const hostWarn = `宿主接口部分未响应（${hostFailedCalls.join(', ')}）`;
+      globalWarnings.push(hostWarn);
+      islandWidePartialWarnings.push(hostWarn);
     } else {
       overallQuality = 'confirmed';
     }
@@ -2471,7 +2319,8 @@ export async function collectIslandSnapshot(
 
     const preservedBots: BotRuntimeSnapshot[] = bots.map((bot) => {
       const prevBot = prevBotById.get(bot.id);
-      const state = prevBot?.state ?? 'idle';
+      const wasMissing = Boolean(prevBot?.isMissing);
+      const state = wasMissing ? 'idle' : (prevBot?.state ?? 'idle');
       if (state === 'working') workingBotCount++;
       else if (state === 'attention') attentionBotCount++;
       else if (state === 'scheduled') scheduledBotCount++;
@@ -2480,7 +2329,7 @@ export async function collectIslandSnapshot(
         config: bot,
         soulTagline: digest.soulByBot[bot.id] ?? prevBot?.soulTagline ?? 'Island resident · 驻岛西高地',
         state,
-        stateLabel: prevBot ? prevBot.stateLabel : '实时信号暂不可用',
+        stateLabel: wasMissing ? (prevBot?.stateLabel ?? '实时信号暂不可用') : (prevBot ? prevBot.stateLabel : '实时信号暂不可用'),
         paused: prevBot?.paused ?? false,
         chatCount: prevBot?.chatCount ?? 0,
         activeItems: prevBot?.activeItems ?? [],
@@ -2490,8 +2339,9 @@ export async function collectIslandSnapshot(
         repos: (reposByBot.get(bot.id)?.length ? reposByBot.get(bot.id) : prevBot?.repos) ?? [],
         recentNotes: digest.notesByBot[bot.id] ?? [],
         provenance: digest.provenanceByBot[bot.id] ?? [],
-        signalQuality: 'partial',
-        signalWarnings: [fallbackWarn],
+        ...(wasMissing ? { isMissing: true } : {}),
+        signalQuality: wasMissing ? 'unavailable' : 'partial',
+        signalWarnings: wasMissing ? prevBot?.signalWarnings : [fallbackWarn],
       };
     });
 
@@ -2713,19 +2563,29 @@ export async function collectIslandSnapshot(
       }
     }
 
+    const isMissingConfigured = missingConfiguredBotIds.has(bot.id);
     const botFailedItemQuery = cliBundle.failedBotItemQueries.has(bot.id);
-    const botSignalQuality: SignalQuality =
-      overallQuality === 'unavailable'
-        ? 'unavailable'
-        : botFailedItemQuery || overallQuality === 'partial'
-          ? 'partial'
-          : 'confirmed';
+    const botTruncatedItems = cliBundle.truncatedBotItemQueries.has(bot.id);
+    const hasIslandWideDegradation = islandWidePartialWarnings.length > 0;
+    const botSignalQuality: SignalQuality = isMissingConfigured || overallQuality === 'unavailable'
+      ? 'unavailable'
+      : botFailedItemQuery || botTruncatedItems || hasIslandWideDegradation
+        ? 'partial'
+        : 'confirmed';
 
     const botWarnings: string[] = [];
-    if (botFailedItemQuery) {
+    if (isMissingConfigured) {
+      botWarnings.push(
+        archiveOnlyBotIds.has(bot.id)
+          ? '该配置岛民已在 Orca 中移除（仅保留本地归档目录）'
+          : '该配置岛民已不存在（Orca 与本地目录均未找到）'
+      );
+    } else if (botFailedItemQuery) {
       botWarnings.push('该岛民事项列表探测超时');
-    } else if (overallQuality !== 'confirmed' && globalWarnings[0]) {
-      botWarnings.push(globalWarnings[0]);
+    } else if (botTruncatedItems) {
+      botWarnings.push(`${bot.name} · Partial item list / 事项未读全`);
+    } else if (hasIslandWideDegradation && islandWidePartialWarnings[0]) {
+      botWarnings.push(islandWidePartialWarnings[0]);
     }
 
     const { state, stateLabel } = deriveResidentState(allOpenItems, runningWorkers, botAutos, {
@@ -2750,6 +2610,7 @@ export async function collectIslandSnapshot(
       repos: reposByBot.get(bot.id) ?? [],
       recentNotes: digest.notesByBot[bot.id] ?? [],
       provenance: digest.provenanceByBot[bot.id] ?? [],
+      ...(isMissingConfigured ? { isMissing: true } : {}),
       signalQuality: botSignalQuality,
       signalWarnings: botWarnings.length > 0 ? botWarnings : undefined,
     };

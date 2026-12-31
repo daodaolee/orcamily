@@ -16,10 +16,31 @@ export function esc(value: string) {
     .replaceAll("'", '&#39;');
 }
 
+const RASTER_DATA_URI_RE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+=*$/i;
+const SAFE_SVG_DATA_URI_RE = /^data:image\/svg\+xml;charset=utf-8,[A-Za-z0-9%._~!*()-]+$/;
+
+function isSafeAvatarDataUri(uri: string | null | undefined): uri is string {
+  if (!uri) return false;
+  if (RASTER_DATA_URI_RE.test(uri)) return true;
+  if (!SAFE_SVG_DATA_URI_RE.test(uri)) return false;
+  try {
+    const decoded = decodeURIComponent(uri.slice(uri.indexOf(',') + 1));
+    return (
+      decoded.startsWith('<svg xmlns="http://www.w3.org/2000/svg"') &&
+      !/<script|<foreignObject|\bon[a-z]+\s*=|javascript:|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(decoded)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function avatar({ config: c }: BotSnapshot) {
-  const data = c.avatarDataUri || c.avatar;
   const fallback = buildWestieAvatarSvgDataUri(c.archetype ?? 'general', c.prop);
-  const src = /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(data) ? data : fallback;
+  const src = isSafeAvatarDataUri(c.avatarDataUri)
+    ? c.avatarDataUri
+    : RASTER_DATA_URI_RE.test(c.avatar)
+      ? c.avatar
+      : fallback;
   return `<img class="avatar" alt="" src="${esc(src)}" data-fallback="${esc(fallback)}">`;
 }
 

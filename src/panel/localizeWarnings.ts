@@ -31,6 +31,10 @@ const EXACT_SIGNAL_ZH_TO_EN: Record<string, string> = {
   '实时工作信号未启用或暂不可用，仅展示磁盘档案':
     'Live work signals disabled or unavailable; showing disk files only.',
   '该岛民事项列表探测超时': 'Timed out querying items for this resident.',
+  '该配置岛民已不存在（Orca 与本地目录均未找到）':
+    'Configured resident not found in Orca or local disk.',
+  '该配置岛民已在 Orca 中移除（仅保留本地归档目录）':
+    'Configured resident removed from Orca (local archive folder only).',
 };
 
 export function localizeScheduleLabel(label: string, lang: UiLang): string {
@@ -40,7 +44,10 @@ export function localizeScheduleLabel(label: string, lang: UiLang): string {
     const daily = /^每日 (\d{2}:\d{2})$/.exec(label);
     if (daily) return `Daily ${daily[1]}`;
     const weeklyZh = /^每周([日一二三四五六]) (\d{2}:\d{2})$/.exec(label);
-    if (weeklyZh) return `Weekly ${ZH_DOW_TO_EN[weeklyZh[1]!] ?? weeklyZh[1]} ${weeklyZh[2]}`;
+    if (weeklyZh) {
+      const enDow = Object.hasOwn(ZH_DOW_TO_EN, weeklyZh[1]!) ? ZH_DOW_TO_EN[weeklyZh[1]!] : weeklyZh[1];
+      return `Weekly ${enDow} ${weeklyZh[2]}`;
+    }
     const weeklyRaw = /^每周 (.+)$/.exec(label);
     if (weeklyRaw) return `Weekly ${weeklyRaw[1]}`;
     const monthly = /^每月 (\d+) 日 (\d{2}:\d{2})$/.exec(label);
@@ -53,7 +60,10 @@ export function localizeScheduleLabel(label: string, lang: UiLang): string {
   const dailyEn = /^Daily (\d{2}:\d{2})$/.exec(label);
   if (dailyEn) return `每日 ${dailyEn[1]}`;
   const weeklyEn = /^Weekly (Sun|Mon|Tue|Wed|Thu|Fri|Sat) (\d{2}:\d{2})$/.exec(label);
-  if (weeklyEn) return `每周${EN_DOW_TO_ZH[weeklyEn[1]!] ?? weeklyEn[1]} ${weeklyEn[2]}`;
+  if (weeklyEn) {
+    const zhDow = Object.hasOwn(EN_DOW_TO_ZH, weeklyEn[1]!) ? EN_DOW_TO_ZH[weeklyEn[1]!] : weeklyEn[1];
+    return `每周${zhDow} ${weeklyEn[2]}`;
+  }
   return label;
 }
 
@@ -70,8 +80,7 @@ export function localizeSignalWarning(msg: string, lang: UiLang): string {
   }
   if (lang === 'zh') return localizeConfigWarning(msg, 'zh');
 
-  const exact = EXACT_SIGNAL_ZH_TO_EN[msg];
-  if (exact) return exact;
+  if (Object.hasOwn(EXACT_SIGNAL_ZH_TO_EN, msg)) return EXACT_SIGNAL_ZH_TO_EN[msg]!;
   const itemTimeout = /^(.+) 事项列表探测未响应$/.exec(msg);
   if (itemTimeout) return `${itemTimeout[1]} item query did not respond.`;
   const trunc = /^有 (\d+) 份大体积档案按 192 KiB 整行边界截断读取$/.exec(msg);
@@ -106,5 +115,20 @@ export function localizeConfigWarning(msg: string, lang: UiLang): string {
   if (badLineage) return `脉络文件格式无效（${badLineage[1]}），应为数组或 { handoffs: [] }`;
   const parseLineage = /^Failed to parse lineage file (.+?): (.+)$/.exec(msg);
   if (parseLineage) return `解析脉络文件失败（${parseLineage[1]}）：${parseLineage[2]}`;
+  const missingBots =
+    /^Configured resident\(s\) missing from Orca and disk: (.+)\. Remove or retire them in ~\/\.orca\/orcamily\.json\.$/.exec(msg);
+  if (missingBots) {
+    return `配置文件中的岛民在 Orca 与本地目录中均不存在：${missingBots[1]}；请在 ~/.orca/orcamily.json 中移除或归入退役前身。`;
+  }
+  const archiveOnlyBots =
+    /^Configured resident\(s\) missing from Orca \(local archive folder only\): (.+)\. Remove or retire them in ~\/\.orca\/orcamily\.json\.$/.exec(msg);
+  if (archiveOnlyBots) {
+    return `配置文件中的岛民已在 Orca 中移除（仅存本地归档目录）：${archiveOnlyBots[1]}；请在 ~/.orca/orcamily.json 中移除或归入退役前身。`;
+  }
+  const unconfiguredBots =
+    /^Active Orca bot\(s\) not listed in ~\/\.orca\/orcamily\.json: (.+)\. Add them to bots\[\] to display their courtyards\.$/.exec(msg);
+  if (unconfiguredBots) {
+    return `发现未列入 ~/.orca/orcamily.json 的活跃 Bot：${unconfiguredBots[1]}；将其加入 bots[] 即可在岛上展示对应院落。`;
+  }
   return msg;
 }

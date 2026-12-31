@@ -18,7 +18,9 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
  * for bots without a valid local raster image file.
  */
 export function buildFallbackAvatarSvgDataUri(_name: string, archetype: BotArchetype): string {
-  const colors = ARCHETYPE_ACCENT_HEX[archetype] ?? ARCHETYPE_ACCENT_HEX.general;
+  const colors = Object.hasOwn(ARCHETYPE_ACCENT_HEX, archetype)
+    ? ARCHETYPE_ACCENT_HEX[archetype]
+    : ARCHETYPE_ACCENT_HEX.general;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
     `<rect width="64" height="64" rx="16" fill="${colors.accent}"/>` +
