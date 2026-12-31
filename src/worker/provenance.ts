@@ -1,4 +1,9 @@
 import { referenceClauses, isPermissionReleaseOnlyHandoff } from './claims.ts';
+import {
+  detectHistoricalPredecessor,
+  isReusedSlugClaimedByPredecessor,
+  matchesScopePartToken,
+} from './predecessors.ts';
 export { isPermissionReleaseOnlyHandoff };
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -21,7 +26,7 @@ import {
 
 export { redactSecrets };
 
-export const PARSER_VERSION = 'v2.6.1';
+export const PARSER_VERSION = 'v2.6.2';
 export const DEFAULT_MAX_READ_BYTES = 196_608; // 192 KiB cap per file
 
 export interface RawLineageHandoff {
@@ -64,81 +69,8 @@ export interface CrossBotMention {
   relation: 'handoff' | 'collab';
 }
 
-interface CompiledPredecessorSpec {
-  id: string;
-  label: string;
-  anchorBotId: string;
-  nameSource: string;
-}
-
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/**
- * Compiles user-supplied retired predecessor configs into boundary-safe regex matchers.
- * Short ASCII tokens (<= 2 chars) require explicit quotes so paths or generic prose words
- * never false-trigger historical predecessor attribution.
- */
-function compileRetiredPredecessorSpecs(
-  configs: RetiredPredecessorConfig[] = []
-): CompiledPredecessorSpec[] {
-  const specs: CompiledPredecessorSpec[] = [];
-  for (const cfg of configs) {
-    if (!cfg.id || !cfg.label || !cfg.anchorBotId) continue;
-    const rawTokens = Array.from(
-      new Set([cfg.id, ...(cfg.aliases ?? [])].map((t) => t.trim()).filter(Boolean))
-    );
-    const parts: string[] = [];
-    for (const tok of rawTokens) {
-      const esc = escapeRegExp(tok);
-      if (/^[a-z0-9_-]+$/i.test(tok)) {
-        if (tok.length <= 2) {
-          parts.push(`[「\`'"]${esc}[」\`'"]`);
-        } else {
-          parts.push(`(?:^|[^a-z0-9_-])${esc}(?=$|[^a-z0-9_-])`);
-        }
-      } else {
-        parts.push(esc);
-      }
-    }
-    if (parts.length === 0) continue;
-    specs.push({
-      id: cfg.id,
-      label: cfg.label,
-      anchorBotId: cfg.anchorBotId,
-      nameSource: `(?:${parts.join('|')})`,
-    });
-  }
-  return specs;
-}
-
-function isExplicitPredecessorMigrationClause(
-  clause: string,
-  spec: CompiledPredecessorSpec
-): boolean {
-  const n = spec.nameSource;
-  const grammaticalPatterns = [
-    new RegExp(
-      `(?:并入|迁入|合并|取代|替代|接管|承接)\\s*(?:原\\s*)?(?:Bot\\s*)?[「\`'"]*${n}`,
-      'i'
-    ),
-    new RegExp(
-      `(?:将|把|从|自)\\s*(?:原\\s*)?[「\`'"]*${n}[^，。；\\n]{0,42}?(?:迁入|并入|合并|移交|拆出|收口至|归拢至)`,
-      'i'
-    ),
-    new RegExp(`原\\s*(?:Bot\\s*)?[「\`'"]*${n}`, 'i'),
-    new RegExp(
-      `${n}(?:\\s*[（(][^）)]{1,16}[）)])?\\s*(?:待主人|已|于[^，。；\\n]{1,16})?(?:彻底)?(?:归档|删除|清理|停用|并入|迁入|移交)`,
-      'i'
-    ),
-    new RegExp(
-      `(?:merged\\s+from|migrated\\s+from|superseded|replaced|retired|former)\\s+(?:bot\\s+)?[「\`'"]*${n}`,
-      'i'
-    ),
-    new RegExp(`${n}\\s+(?:was\\s+)?(?:retired|archived|merged\\s+into|deprecated)`, 'i'),
-  ];
-  return grammaticalPatterns.some((re) => re.test(clause));
 }
 
 const FORBIDDEN_FILE_PATTERNS = [
@@ -331,44 +263,10 @@ export async function readBoundedSafeFile(
   }
 }
 
-function detectHistoricalPredecessor(
-  cleanScope: string,
-  cleanBody: string,
-  primaryBotIds: string[],
-  retiredPredecessors: RetiredPredecessorConfig[] = []
-): HistoricalPredecessorRef | undefined {
-  if (retiredPredecessors.length === 0) return undefined;
-  const specs = compileRetiredPredecessorSpecs(retiredPredecessors);
-  if (specs.length === 0) return undefined;
-
-  // Remove leading markdown header scope tag `[project / bot]` so title words don't cross-couple with scope name
-  const bodyWithoutScopeHeader = cleanBody.replace(
-    /^###\s+\d{4}-\d{2}-\d{2}\s*·\s*\[[^\]]+\]\s*/m,
-    ''
-  );
-  const combined = `${cleanScope}。${bodyWithoutScopeHeader}`;
-  const clauses = combined
-    .split(/[。；\n]+/)
-    .map((c) => c.trim())
-    .filter(Boolean);
-
-  for (const spec of specs) {
-    const triggered = clauses.some((clause) => isExplicitPredecessorMigrationClause(clause, spec));
-    if (triggered) {
-      const anchor = primaryBotIds.find((id) => id !== spec.id) || spec.anchorBotId;
-      return {
-        id: spec.id,
-        label: spec.label,
-        anchorBotId: anchor,
-      };
-    }
-  }
-  return undefined;
-}
-
 /**
  * Separates primary resident identity resolution from historical predecessor detection.
  * - Strips file paths, URLs, and inline code paths first.
+ * - Disambiguates reused directory slugs (e.g. `ai`) from retired predecessors and short words.
  * - Unrecognized scopes return `botIds: []` (unassigned) instead of guessing a default resident.
  */
 export function resolveBotIdsFromScope(
@@ -384,6 +282,14 @@ export function resolveBotIdsFromScope(
   const matched = new Set<string>();
   const cleanScope = stripPathsUrlsAndCodePaths(scopeTag);
   const cleanBody = stripPathsUrlsAndCodePaths(bodyText);
+  const prelimPredecessor = detectHistoricalPredecessor(
+    cleanScope,
+    cleanBody,
+    [],
+    retiredPredecessors,
+    bots,
+    bodyText
+  );
 
   const scopeParts = cleanScope
     .split(/[/&、,，]+/)
@@ -391,34 +297,24 @@ export function resolveBotIdsFromScope(
     .filter(Boolean);
 
   for (const bot of bots) {
+    if (isReusedSlugClaimedByPredecessor(bot, cleanScope, cleanBody, prelimPredecessor, retiredPredecessors)) {
+      continue;
+    }
     const tokens = [bot.id, bot.name, ...bot.aliases];
     for (const part of scopeParts) {
       const pLow = part.toLowerCase();
-      if (
-        tokens.some((tok) => {
-          const tLow = tok.toLowerCase();
-          if (!tLow) return false;
-          if (pLow === tLow) return true;
-          if (/^bot(-\d+)?$/.test(tLow) || tLow.length < 2) return false;
-          // Word-boundary safe check for ASCII tokens so "proj" does not match "proj-notes"
-          if (/^[a-z0-9_-]+$/i.test(tLow)) {
-            const escaped = escapeRegExp(tLow);
-            return new RegExp(`(?:^|[^a-z0-9_-])${escaped}(?:$|[^a-z0-9_-])`, 'i').test(pLow);
-          }
-          return pLow.includes(tLow);
-        })
-      ) {
+      if (tokens.some((tok) => matchesScopePartToken(pLow, tok, bot))) {
         matched.add(bot.id);
       }
     }
   }
 
-  // Extract exact `bots/<id>` directory references if explicitly written in prose (before path stripping)
   const exactBotDirIds = extractExactBotsDirIds(bodyText);
-
   if (matched.size === 0) {
-    // Only check explicit quoted bot names or backticked exact bot IDs in non-path prose
     for (const bot of bots) {
+      if (isReusedSlugClaimedByPredecessor(bot, cleanScope, cleanBody, prelimPredecessor, retiredPredecessors)) {
+        continue;
+      }
       if (
         cleanBody.includes(`\`${bot.id}\``) ||
         cleanBody.includes(`「${bot.name}」`) ||
@@ -435,7 +331,9 @@ export function resolveBotIdsFromScope(
     cleanScope,
     cleanBody,
     primaryList,
-    retiredPredecessors
+    retiredPredecessors,
+    bots,
+    bodyText
   );
 
   if (matched.size === 0 && predecessor && bots.some((b) => b.id === predecessor.anchorBotId)) {
@@ -950,8 +848,20 @@ export function parseMemoryMarkdown(
     });
 
     // Detect non-negated cross-bot mentions using exact directory segment & negation semantics
+    const cleanLineProse = stripPathsUrlsAndCodePaths(strippedAgentSuffix);
+    const linePred = detectHistoricalPredecessor(
+      '',
+      cleanLineProse,
+      [botId],
+      retiredPredecessors,
+      bots,
+      strippedAgentSuffix
+    );
     for (const other of bots) {
       if (other.id === botId) continue;
+      if (isReusedSlugClaimedByPredecessor(other, '', cleanLineProse, linePred, retiredPredecessors)) {
+        continue;
+      }
       const relation = classifyBotReferenceInText(strippedAgentSuffix, other);
       if (relation === 'handoff' || relation === 'collab') {
         mentions.push({
@@ -979,7 +889,7 @@ export function parseMemoryMarkdown(
           : truncateCodePoints(stripMarkdownInline(cleanBody), 26);
 
       const cleanProse = stripPathsUrlsAndCodePaths(cleanBody);
-      const predecessor = detectHistoricalPredecessor('', cleanProse, [botId], retiredPredecessors);
+      const predecessor = detectHistoricalPredecessor('', cleanProse, [botId], retiredPredecessors, bots);
       const clauses = cleanBody.split(/[；;]/);
       const primaryClause = clauses[0] || cleanBody;
       const tailClause = clauses.slice(1).join('；');

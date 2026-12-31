@@ -245,6 +245,7 @@ export interface BotRuntimeSnapshot {
   repos: RepoTerritoryStatus[];
   recentNotes: MemoryNoteSummary[];
   provenance: ProvenanceNode[];
+  isMissing?: boolean;
   signalQuality?: SignalQuality;
   signalWarnings?: string[];
   activeWorkspaces?: ActiveWorkspaceRef[];

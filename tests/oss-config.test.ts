@@ -494,10 +494,15 @@ test('strict privacy gate: zero personal paths, usernames, or private bot identi
     ...(await fs.readdir(path.join(rootDir, 'src/panel'), { recursive: true }))
       .filter((f) => /\.(ts|css)$/.test(f))
       .map((f) => 'src/panel/' + f),
-    'tests/hud.test.ts', 'dist/panel/app.js', 'dist/panel/styles.css', 'src/protocol.ts',
-    'src/worker.ts', 'src/worker/avatarCodec.ts', 'src/worker/avatars.ts', 'src/worker/collector.ts', 'src/worker/configSchema.ts', 'src/worker/provenance.ts', 'src/worker/statusText.ts',
+    ...(await fs.readdir(path.join(rootDir, 'src/worker'), { recursive: true }))
+      .filter((f) => /\.ts$/.test(f))
+      .map((f) => 'src/worker/' + f),
+    ...(await fs.readdir(path.join(rootDir, 'tests'), { recursive: true }))
+      .filter((f) => /\.test\.ts$/.test(f))
+      .map((f) => 'tests/' + f),
+    'dist/panel/app.js', 'dist/panel/styles.css', 'src/protocol.ts', 'src/worker.ts', 'src/worker.test.ts',
     'src/config/island.config.json', 'src/config/lineage.json', 'config/orcamily.schema.json',
-    'config/orcamily.example.json', 'src/worker.test.ts', 'tests/provenance.test.ts', 'tests/oss-config.test.ts',
+    'config/orcamily.example.json',
   ];
 
   const publicHandleRe = new RegExp('dao' + forbidden[0], 'gi');
