@@ -50,27 +50,53 @@ declare module 'orca/worker' {
 declare module 'orca/testing' {
   import type { PluginRequests } from 'orca';
 
+  export type MockHostRefusal = { method: string; code: string; message: string };
+
   export const assert: typeof import('node:assert/strict');
   export function test(name: string, fn: () => Promise<void> | void): void;
-  export function hostError(code: string, message: string): Error;
+  export function describe(name: string, fn: () => Promise<void> | void): void;
+  export function beforeEach(fn: () => Promise<void> | void): void;
+  export function afterEach(fn: () => Promise<void> | void): void;
+  export function hostError(code: string, message?: string, retryAfterMs?: number): Error & {
+    code: string;
+    retryable: boolean;
+    retryAfterMs?: number;
+  };
   export function mockHost(options?: {
-    storage?: Record<string, unknown>;
+    capabilities?: readonly string[];
+    storage?: Record<string, any>;
+    settings?: Record<string, any>;
+    secrets?: Record<string, string>;
     results?: Record<string, unknown>;
   }): {
-    respond: (method: string, fn: (...args: any[]) => any) => void;
-    data: () => { storage: Record<string, unknown> };
+    readonly calls: readonly { method: string; params: unknown }[];
+    readonly refusals: readonly MockHostRefusal[];
+    callsOf: (method: string) => unknown[];
+    respond: (method: string, result: unknown) => void;
+    data: () => {
+      storage: Record<string, unknown>;
+      settings: Record<string, unknown>;
+      secrets: Record<string, unknown>;
+    };
   };
   export function mountWorker(
-    mod: { default: (orca: any) => void; deactivate?: () => void },
-    options?: { host?: any }
+    mod: { default?: (orca: any) => unknown; deactivate?: () => unknown },
+    options?: {
+      host?: any;
+      events?: readonly string[];
+      commands?: readonly string[];
+    }
   ): Promise<{
+    readonly host: any;
+    readonly logs: readonly string[];
+    readonly posts: readonly { event: string; payload?: unknown; panel?: string }[];
     emit: (event: string, payload?: any) => Promise<void>;
     request: <K extends keyof PluginRequests & string>(
       channel: K,
       input?: PluginRequests[K]['input']
     ) => Promise<PluginRequests[K]['output']>;
-    command: (id: string, ...args: any[]) => Promise<any>;
-    refusals: unknown[];
+    command: (id: string, args?: unknown) => Promise<any>;
+    refusals: readonly MockHostRefusal[];
     deactivate: () => Promise<void>;
   }>;
 }
