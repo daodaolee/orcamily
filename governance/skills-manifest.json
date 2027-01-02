@@ -224,10 +224,10 @@
       "source": ".agents/skills/threejs-materials-lighting/SKILL.md",
       "purpose": "Light and shade Three.js scenes with physically based standard/physical/unlit materials, shadows, PMREM environment lighting, and tone mapping.",
       "appliesTo": ["src/panel/scene/islandScene.ts", "src/panel/scene/environment.ts", "src/panel/scene/buildings.ts", "src/panel/scene/westies.ts", "src/panel/scene/palette.ts"],
-      "lastReviewed": "2026-12-27",
+      "lastReviewed": "2027-01-02",
       "reviewEveryDays": 90,
       "status": "active",
-      "notes": "Skill targets Three.js r187 physical-lighting conventions; cross-check against Orcamily's pinned three dependency in package.json (C5).",
+      "notes": "Re-verified on Three.js 0.188.0 upgrade (PCFShadowMap replaces removed PCFSoftShadowMap since r182; ACESFilmicToneMapping and PBR material hydration verified in headless Chrome WebGL).",
       "refreshCriteria": "Re-audit when upgrading three in package.json or tuning PMREM day/night shadow rigs."
     },
     {
@@ -236,10 +236,10 @@
       "source": ".agents/skills/threejs-shaders/SKILL.md",
       "purpose": "Write custom GLSL vertex and fragment shaders, uniforms, varyings, shader chunks, and instanced attributes on WebGLRenderer.",
       "appliesTo": ["src/panel/scene/oceanShader.ts", "src/panel/scene/environment.ts"],
-      "lastReviewed": "2026-12-27",
+      "lastReviewed": "2027-01-02",
       "reviewEveryDays": 90,
       "status": "active",
-      "notes": "Used for GPU ocean wave/foam shaders while preserving 0 extra draws when paused or hidden.",
+      "notes": "Re-verified custom GLSL ocean wave/foam and sky dome shaders on Three.js 0.188.0 WebGLRenderer (0 shader compile/link warnings, 0 extra draws when hidden).",
       "refreshCriteria": "Re-audit when editing custom GLSL shaders or evaluating WebGPU/TSL compatibility."
     },
     {
