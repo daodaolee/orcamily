@@ -1,4 +1,8 @@
-import { referenceClauses, isPermissionReleaseOnlyHandoff } from './claims.ts';
+import {
+  classifyMemoryDecisionKind,
+  isPermissionReleaseOnlyHandoff,
+  referenceClauses,
+} from './claims.ts';
 import {
   detectHistoricalPredecessor,
   isReusedSlugClaimedByPredecessor,
@@ -26,7 +30,7 @@ import {
 
 export { redactSecrets };
 
-export const PARSER_VERSION = 'v2.6.2';
+export const PARSER_VERSION = 'v2.6.3';
 export const DEFAULT_MAX_READ_BYTES = 196_608; // 192 KiB cap per file
 
 export interface RawLineageHandoff {
@@ -838,6 +842,7 @@ export function parseMemoryMarkdown(
     const strippedAgentSuffix = bodyRaw.replace(/\s*·\s*from:\s*another agent.*$/i, '').trim();
     const cleanBody = redactSecrets(strippedAgentSuffix);
     const fullRawRedacted = clampRawRef(raw);
+    const rawClipped = Array.from(redactSecrets(raw).trim()).length > READABLE_LIMIT;
 
     facts.push({
       lineNo,
@@ -869,7 +874,7 @@ export function parseMemoryMarkdown(
           date,
           lineNo,
           snippet: compactSummary(cleanBody, 48),
-          clipped: Array.from(redactSecrets(raw).trim()).length > READABLE_LIMIT,
+          clipped: rawClipped,
           rawLine: fullRawRedacted,
           relation,
         });
@@ -889,20 +894,7 @@ export function parseMemoryMarkdown(
           : truncateCodePoints(stripMarkdownInline(cleanBody), 26);
 
       const predecessor = linePred;
-      const clauses = cleanBody.split(/[；;]/);
-      const primaryClause = clauses[0] || cleanBody;
-      const tailClause = clauses.slice(1).join('；');
-      const hasActiveTailTransfer =
-        Boolean(tailClause) && !/与\s*\d{4}-\d{2}-\d{2}/.test(tailClause) && EXECUTED_TRANSFER_RE.test(tailClause);
-      const kindClause =
-        PERMISSION_RELEASE_RE.test(primaryClause) && !hasActiveTailTransfer
-          ? primaryClause
-          : cleanBody;
-      const kind: ProvenanceKind = /并入|合并|\bmerged?\b/i.test(kindClause)
-        ? 'merge'
-        : EXECUTED_TRANSFER_RE.test(kindClause)
-          ? 'handoff'
-          : 'decision';
+      const kind: ProvenanceKind = classifyMemoryDecisionKind(cleanBody, Boolean(predecessor));
 
       const evidence = extractEvidenceRefs(
         filePath,
@@ -945,6 +937,7 @@ export function parseMemoryMarkdown(
             startLine: lineNo,
             endLine: lineNo,
             excerpt: fullRawRedacted,
+            clipped: rawClipped,
             verification: 'matched',
           },
         ],
@@ -1308,12 +1301,6 @@ export async function verifyEvidenceExcerpts(
   }
   return excerpts;
 }
-
-const PERMISSION_RELEASE_RE =
-  /(?:权限|策略|联动|禁令|限制|直连|查询|召回|调取|访问)[^，。；\n]{0,12}放行|放行[^，。；\n]{0,18}(?:权限|策略|直连|联动|查询|访问|提问|召回|调取|直接(?:去)?问|可向|直接向)|解除(?:原)?(?:暂不)?[^，。；\n]{0,16}(?:限制|禁令)|恢复联动|(?:如需|需[^，。；\n]{1,18}时)[^。；\n]{0,24}(?:直接(?:去)?问|可向|直接向)|\b(?:permission\s+release|policy\s+release|unblock(?:ed)?\s+(?:cross-bot|direct)|lifted?\s+(?:the\s+)?(?:collaboration\s+|sync\s+)?restriction|allow(?:ed|s)?\s+[^.;\n]{0,32}(?:ask\s+bot:|direct\s+recall|direct\s+queries)|authorized?\s+[^.;\n]{0,28}to\s+(?:ask|query|consult))\b/i;
-
-const EXECUTED_TRANSFER_RE =
-  /移交|转交|交付|交接|派单|派活|流转|移入|并入|合并|迁入|拆出|接管|接手|承接|\b(?:handed\s+off|handoff|hand\s+off|handed\s+it\s+to|delivered\s+to|routed\s+to|dispatched\s+to|passed\s+to|merged?\s+into|migrated?\s+to|split\s+off|transferred?\s+to|took\s+over)\b/i;
 
 /**
  * Converts verified lineage entries + auto-detected MEMORY mentions into LineageBridge[]
