@@ -156,7 +156,7 @@ export function createIslandScene(
   });
   renderer.setPixelRatio(getTargetPixelRatio());
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   // Static on-demand shadow map: eliminate full-scene shadow pass on steady frames!
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
