@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "node scripts/typecheck.mjs",
-    "test": "node --test tests/*.test.ts"
+    "test": "node --import ./scripts/register-orca-testing.mjs --test src/worker.test.ts tests/*.test.ts"
   },
   "dependencies": {
     "three": "^0.174.0"
